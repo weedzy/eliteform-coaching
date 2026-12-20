@@ -1,48 +1,65 @@
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { getStripePublishableKey } from "@/lib/server-fns";
+import EmbeddedCheckout from "@/components/payments/EmbeddedCheckout";
 
-// Ouvre le paiement par carte bancaire : la commande est créée côté serveur,
-// puis le client est redirigé vers la page de paiement sécurisée.
+// Ouvre le formulaire de paiement intégré : la commande est créée côté serveur,
+// puis Stripe affiche le formulaire directement dans la page.
 export default function CheckoutButton({ label, onCreate }) {
-  const [paying, setPaying] = useState(false);
+  const getKey = useServerFn(getStripePublishableKey);
+  const [phase, setPhase] = useState("idle");
+  const [clientSecret, setClientSecret] = useState("");
+  const [publishableKey, setPublishableKey] = useState("");
   const [error, setError] = useState("");
 
   const start = async () => {
     setError("");
-    setPaying(true);
-
-    // La page de paiement Stripe ne peut pas s'afficher dans un cadre : dans l'aperçu,
-    // on ouvre un onglet dès le clic, puis on le dirige vers le paiement.
-    const framed = window.self !== window.top;
-    const tab = framed ? window.open("", "_blank") : null;
-    if (framed && !tab) {
-      setError("Autorisez les fenêtres pop-up pour continuer vers le paiement.");
-      setPaying(false);
-      return;
-    }
-    if (tab) tab.opener = null;
-
+    setPhase("loading");
     try {
-      const checkout = await onCreate();
-      const url = checkout?.redirect_url;
-      if (!url) throw new Error("Le paiement n’a pas pu être ouvert.");
-      if (tab) tab.location.replace(url);
-      else window.location.assign(url);
+      const [checkout, key] = await Promise.all([onCreate(), getKey()]);
+      if (!checkout?.client_secret) throw new Error("Le paiement n’a pas pu être ouvert.");
+      if (!key) throw new Error("Le paiement par carte n’est pas encore configuré.");
+      setClientSecret(checkout.client_secret);
+      setPublishableKey(key);
+      setPhase("form");
     } catch (err) {
-      tab?.close();
       setError(err?.message || "Le paiement n’a pas abouti. Réessayez.");
-      setPaying(false);
+      setPhase("idle");
     }
   };
+
+  if (phase === "form") {
+    return (
+      <div className="rounded-md border border-line bg-paper p-4">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-steel">
+            Paiement sécurisé
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setPhase("idle");
+              setClientSecret("");
+            }}
+            className="font-mono text-[9px] uppercase tracking-[0.16em] text-ink/60 underline underline-offset-4 transition-colors hover:text-pulse"
+          >
+            Fermer
+          </button>
+        </div>
+        <EmbeddedCheckout clientSecret={clientSecret} publishableKey={publishableKey} />
+      </div>
+    );
+  }
 
   return (
     <div>
       <button
         type="button"
         onClick={start}
-        disabled={paying}
+        disabled={phase === "loading"}
         className="w-full rounded-md bg-ink px-5 py-4 font-mono text-[10px] uppercase tracking-[0.22em] text-paper transition-colors hover:bg-pulse hover:text-white disabled:opacity-60"
       >
-        {paying ? "Ouverture du paiement…" : label}
+        {phase === "loading" ? "Préparation du paiement…" : label}
       </button>
       {error ? <p className="mt-3 text-[13px] text-destructive">{error}</p> : null}
     </div>

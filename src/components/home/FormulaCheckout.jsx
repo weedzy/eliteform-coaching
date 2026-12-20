@@ -11,7 +11,7 @@ export default function FormulaCheckout({ formula, onClose }) {
 
   return (
     <Dialog open={Boolean(formula)} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="max-w-md border-line bg-card">
+      <DialogContent className="max-h-[90vh] max-w-md overflow-y-auto border-line bg-card">
         <DialogHeader>
           <DialogTitle className="font-heading text-xl font-bold uppercase leading-tight text-ink">
             {formula?.name}
