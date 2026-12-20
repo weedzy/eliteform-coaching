@@ -2,7 +2,6 @@ import { useRouterState } from "@tanstack/react-router";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import NativeTabBar from "@/components/site/NativeTabBar";
-import AssistantWidget from "@/components/assistant/AssistantWidget";
 import { useIsNativeApp } from "@/lib/nativeApp";
 
 export default function SiteLayout({ children }) {
@@ -16,7 +15,7 @@ export default function SiteLayout({ children }) {
         {children}
       </main>
       <SiteFooter />
-      {native ? <NativeTabBar /> : <AssistantWidget />}
+      {native ? <NativeTabBar /> : null}
     </div>
   );
 }
