@@ -25,12 +25,11 @@ Ces paramètres viennent du studio de paiement et sont déjà en place.
 | Paramètre | Valeur |
 |-----------|--------|
 | ui_mode | form (API `2026-03-25.dahlia`) |
-| billing_address_collection | required |
+| billing_address_collection | auto |
 | phone_number_collection.enabled | false |
 | automatic_tax.enabled | false |
 | payment_method_collection | always (uniquement en mode abonnement) |
 | submit_type | auto |
-| shipping_address_collection.allowed_countries | 51 pays (liste du studio) |
 | integration_identifier | custom_embedded_web_0001 |
 | metadata.base44_app_id | identifiant de l'application |
 | subscription_data.metadata.base44_app_id | identifiant de l'application (abonnements) |
@@ -44,6 +43,8 @@ Ces paramètres viennent du studio de paiement et sont déjà en place.
   un client Stripe par acheteur et l'enregistrer côté application.
 - **name_collection.individual** : retiré (réglage du studio désormais non configuré). Le nom
   reste demandé par l'adresse de facturation.
+- **shipping_address_collection** : retiré (réglage du studio désormais non configuré). Aucune
+  adresse de livraison n'est plus demandée, ce qui convient aux offres numériques.
 
 ## Setup and next steps
 
@@ -82,8 +83,6 @@ Ces paramètres viennent du studio de paiement et sont déjà en place.
       « Payer ».
 - [ ] **Achats de test et accès réels** partagent la même base : purger les commandes de test
       avant le passage en live.
-- [ ] **Adresse de livraison** demandée alors que l'offre est numérique : à retirer du studio
-      si elle n'est pas nécessaire.
 - [ ] **Taxe automatique** désactivée (adresse de siège fiscal à renseigner chez Stripe avant
       de l'activer).
 - [ ] Passer le compte Stripe en live depuis Dashboard → Integrations pour encaisser réellement.

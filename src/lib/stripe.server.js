@@ -7,13 +7,6 @@ const API_BASE = "https://api.stripe.com/v1";
 const API_VERSION = "2026-03-25.dahlia";
 const CURRENCY = "eur";
 
-const SHIPPING_COUNTRIES = [
-  "AD", "AL", "AT", "AX", "BA", "BE", "BG", "BY", "CH", "CZ", "DE", "DK", "EE", "ES", "FI", "FO",
-  "FR", "GB", "GG", "GI", "GR", "HR", "HU", "IE", "IM", "IS", "IT", "JE", "LI", "LT", "LU", "LV",
-  "MC", "MD", "ME", "MK", "MT", "NL", "NO", "PL", "PT", "RO", "RS", "RU", "SE", "SI", "SJ", "SK",
-  "SM", "UA", "VA",
-];
-
 function secretKey() {
   const key = secrets.get("STRIPE_SECRET_KEY");
   if (!key) throw new Error("Le paiement par carte n’est pas configuré.");
@@ -87,14 +80,11 @@ export function buildCheckoutSessionParams({ label, amountCents, kind, buyerEmai
   params.set("mode", recurring ? "subscription" : "payment");
   // Obligatoire pour le formulaire de paiement intégré : sans elle Stripe refuse la session.
   params.set("return_url", checkoutReturnUrl());
-  params.set("billing_address_collection", "required");
+  params.set("billing_address_collection", "auto");
   params.set("phone_number_collection[enabled]", "false");
   params.set("automatic_tax[enabled]", "false");
   params.set("submit_type", "auto");
   params.set("integration_identifier", "custom_embedded_web_0001");
-  SHIPPING_COUNTRIES.forEach((code, index) =>
-    params.set(`shipping_address_collection[allowed_countries][${index}]`, code),
-  );
   // `payment_method_collection` ne s'applique qu'aux abonnements.
   // La mémorisation de carte exige un client Stripe par acheteur : voir STRIPE_INTEGRATION_TODO.md.
   if (recurring) params.set("payment_method_collection", "always");
