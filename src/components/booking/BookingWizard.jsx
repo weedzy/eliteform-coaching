@@ -1,0 +1,339 @@
+import { useEffect, useState } from "react";
+import { useAuth } from "@/lib/AuthContext";
+import { createBooking, getAvailability } from "@/lib/server-fns";
+import { SESSION_TYPES } from "@/lib/site-data";
+import { formatSlotDate, formatSlotDateShort } from "@/lib/booking-slots";
+
+const STEPS = ["Type de séance", "Créneau", "Coordonnées"];
+
+export default function BookingWizard({ initialType }) {
+  const { user, isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
+  const [step, setStep] = useState(1);
+  const [typeId, setTypeId] = useState(
+    SESSION_TYPES.some((t) => t.id === initialType) ? initialType : "bilan"
+  );
+  const [days, setDays] = useState(null);
+  const [activeDate, setActiveDate] = useState(null);
+  const [slotTime, setSlotTime] = useState(null);
+  const [form, setForm] = useState({ name: "", email: "", phone: "", goal: "", notes: "" });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [confirmed, setConfirmed] = useState(null);
+
+  const type = SESSION_TYPES.find((t) => t.id === typeId) || SESSION_TYPES[0];
+
+  useEffect(() => {
+    let alive = true;
+    getAvailability()
+      .then((list) => {
+        if (!alive) return;
+        setDays(list);
+        setActiveDate(list[0]?.date ?? null);
+      })
+      .catch(() => alive && setDays([]));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    setForm((prev) => ({
+      ...prev,
+      name: prev.name || user.full_name || "",
+      email: prev.email || user.email || "",
+    }));
+  }, [user]);
+
+  const activeDay = days?.find((d) => d.date === activeDate) || null;
+
+  const setField = (key) => (event) => setForm((prev) => ({ ...prev, [key]: event.target.value }));
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setError("");
+    if (!activeDate || !slotTime) {
+      setError("Choisissez un créneau avant de confirmer.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const booking = await createBooking({
+        data: {
+          session_type: type.id,
+          slot_date: activeDate,
+          slot_time: slotTime,
+          client_name: form.name,
+          client_email: form.email,
+          client_phone: form.phone || undefined,
+          goal: form.goal || undefined,
+          notes: form.notes || undefined,
+        },
+      });
+      setConfirmed(booking);
+    } catch (err) {
+      setError(err?.message || "La réservation n’a pas abouti. Réessayez.");
+      setSaving(false);
+    }
+  };
+
+  if (confirmed) {
+    return (
+      <div className="rounded-md border border-line bg-white p-6 md:p-10">
+        <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-pulse">Séance confirmée</div>
+        <h2 className="mt-4 font-display text-2xl uppercase leading-tight text-ink md:text-3xl">
+          {confirmed.session_name}
+        </h2>
+        <p className="mt-4 text-[16px] text-ink/70">
+          {formatSlotDate(confirmed.slot_date)} à {confirmed.slot_time} · {confirmed.duration_min} min ·{" "}
+          {confirmed.price === 0 ? "offert" : `${confirmed.price} €`}
+        </p>
+        <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-ink/60">
+          Votre séance est enregistrée. Vous pouvez la consulter ou l’annuler à tout moment depuis votre espace.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a
+            href="/compte"
+            className="rounded-md bg-ink px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse"
+          >
+            Voir mon espace
+          </a>
+          <a
+            href="/"
+            className="rounded-md border border-ink/20 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-ink transition-colors hover:border-ink"
+          >
+            Retour à l’accueil
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-md border border-line bg-white">
+      <div className="grid grid-cols-3 divide-x divide-line border-b border-line">
+        {STEPS.map((label, index) => {
+          const number = index + 1;
+          const active = step === number;
+          return (
+            <div key={label} className={`px-4 py-4 ${active ? "bg-mist/50" : ""}`}>
+              <div className={`font-mono text-[9px] uppercase tracking-[0.2em] ${active ? "text-pulse" : "text-steel"}`}>
+                0{number}
+              </div>
+              <div className={`mt-1 font-mono text-[9px] uppercase tracking-[0.14em] ${active ? "text-ink" : "text-steel"}`}>
+                {label}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="p-5 md:p-8">
+        {step === 1 ? (
+          <div>
+            <h2 className="font-display text-xl uppercase leading-tight text-ink">Quel type de séance ?</h2>
+            <div className="mt-5 grid gap-3">
+              {SESSION_TYPES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setTypeId(item.id)}
+                  className={`flex items-start justify-between gap-4 rounded-sm border p-4 text-left transition-colors ${
+                    typeId === item.id ? "border-ink bg-mist/40" : "border-line hover:border-ink/30"
+                  }`}
+                >
+                  <span>
+                    <span className="block font-display text-base uppercase text-ink">{item.name}</span>
+                    <span className="mt-1 block text-[13px] leading-relaxed text-ink/60">{item.text}</span>
+                    <span className="mt-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-steel">
+                      {item.duration} min · {item.mode}
+                    </span>
+                  </span>
+                  <span className="shrink-0 font-display text-base text-ink">
+                    {item.price === 0 ? "Offert" : `${item.price} €`}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setStep(2)}
+              className="mt-6 w-full rounded-md bg-ink px-5 py-4 font-mono text-[10px] uppercase tracking-[0.22em] text-paper transition-colors hover:bg-pulse"
+            >
+              Choisir un créneau
+            </button>
+          </div>
+        ) : null}
+
+        {step === 2 ? (
+          <div>
+            <h2 className="font-display text-xl uppercase leading-tight text-ink">Quand ?</h2>
+            {days === null ? (
+              <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.18em] text-steel">
+                Chargement des créneaux…
+              </p>
+            ) : days.length === 0 ? (
+              <p className="mt-5 text-[15px] text-ink/60">
+                Aucun créneau libre pour le moment. Écrivez-nous, on trouvera une solution.
+              </p>
+            ) : (
+              <>
+                <div className="mt-5 flex gap-2 overflow-x-auto pb-2">
+                  {days.map((day) => (
+                    <button
+                      key={day.date}
+                      type="button"
+                      onClick={() => {
+                        setActiveDate(day.date);
+                        setSlotTime(null);
+                      }}
+                      className={`shrink-0 rounded-sm border px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
+                        activeDate === day.date
+                          ? "border-ink bg-ink text-paper"
+                          : "border-line text-ink/70 hover:border-ink/30"
+                      }`}
+                    >
+                      {formatSlotDateShort(day.date)}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {(activeDay?.slots || []).map((time) => (
+                    <button
+                      key={time}
+                      type="button"
+                      onClick={() => setSlotTime(time)}
+                      className={`rounded-sm border py-3 font-mono text-[11px] tracking-[0.1em] transition-colors ${
+                        slotTime === time
+                          ? "border-pulse bg-pulse text-white"
+                          : "border-line text-ink/80 hover:border-ink/30"
+                      }`}
+                    >
+                      {time}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="rounded-md border border-ink/20 px-5 py-4 font-mono text-[10px] uppercase tracking-[0.2em] text-ink transition-colors hover:border-ink"
+              >
+                Retour
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep(3)}
+                disabled={!slotTime}
+                className="flex-1 rounded-md bg-ink px-5 py-4 font-mono text-[10px] uppercase tracking-[0.22em] text-paper transition-colors hover:bg-pulse disabled:opacity-40"
+              >
+                Continuer
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {step === 3 ? (
+          <form onSubmit={submit}>
+            <h2 className="font-display text-xl uppercase leading-tight text-ink">Vos coordonnées</h2>
+            <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.16em] text-steel">
+              {type.name} · {activeDate ? formatSlotDate(activeDate) : "—"} · {slotTime || "—"}
+            </p>
+
+            {!isAuthenticated && !isLoadingAuth ? (
+              <div className="mt-5 rounded-sm border border-line bg-mist/40 p-4">
+                <p className="text-[14px] leading-relaxed text-ink/70">
+                  La confirmation demande un compte, pour retrouver votre séance et l’annuler si besoin.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => navigateToLogin()}
+                  className="mt-3 rounded-md bg-ink px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse"
+                >
+                  Se connecter ou créer un compte
+                </button>
+              </div>
+            ) : null}
+
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <label className="block">
+                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-steel">Nom complet</span>
+                <input
+                  required
+                  value={form.name}
+                  onChange={setField("name")}
+                  className="mt-1 w-full rounded-sm border border-line bg-paper px-3 py-3 text-[15px] text-ink outline-none focus:border-pulse"
+                />
+              </label>
+              <label className="block">
+                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-steel">Email</span>
+                <input
+                  required
+                  type="email"
+                  value={form.email}
+                  onChange={setField("email")}
+                  className="mt-1 w-full rounded-sm border border-line bg-paper px-3 py-3 text-[15px] text-ink outline-none focus:border-pulse"
+                />
+              </label>
+              <label className="block">
+                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-steel">Téléphone</span>
+                <input
+                  value={form.phone}
+                  onChange={setField("phone")}
+                  className="mt-1 w-full rounded-sm border border-line bg-paper px-3 py-3 text-[15px] text-ink outline-none focus:border-pulse"
+                />
+              </label>
+              <label className="block">
+                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-steel">Objectif principal</span>
+                <select
+                  value={form.goal}
+                  onChange={setField("goal")}
+                  className="mt-1 w-full rounded-sm border border-line bg-paper px-3 py-3 text-[15px] text-ink outline-none focus:border-pulse"
+                >
+                  <option value="">À définir ensemble</option>
+                  <option value="Perte de poids">Perte de poids</option>
+                  <option value="Prise de muscle">Prise de muscle</option>
+                  <option value="Forme et bien-être">Forme et bien-être</option>
+                  <option value="Performance sportive">Performance sportive</option>
+                </select>
+              </label>
+            </div>
+
+            <label className="mt-4 block">
+              <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-steel">
+                Quelque chose à signaler ? (blessures, contraintes)
+              </span>
+              <textarea
+                value={form.notes}
+                onChange={setField("notes")}
+                rows={3}
+                className="mt-1 w-full rounded-sm border border-line bg-paper px-3 py-3 text-[15px] text-ink outline-none focus:border-pulse"
+              />
+            </label>
+
+            {error ? <p className="mt-4 text-[13px] text-destructive">{error}</p> : null}
+
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="rounded-md border border-ink/20 px-5 py-4 font-mono text-[10px] uppercase tracking-[0.2em] text-ink transition-colors hover:border-ink"
+              >
+                Retour
+              </button>
+              <button
+                type="submit"
+                disabled={saving || !isAuthenticated || isLoadingAuth}
+                className="flex-1 rounded-md bg-pulse px-5 py-4 font-mono text-[10px] uppercase tracking-[0.22em] text-white transition-colors hover:bg-ink disabled:opacity-40"
+              >
+                {saving ? "Confirmation…" : "Confirmer la séance"}
+              </button>
+            </div>
+          </form>
+        ) : null}
+      </div>
+    </div>
+  );
+}

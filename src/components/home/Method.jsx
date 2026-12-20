@@ -1,0 +1,45 @@
+import { Image } from "@/components/ui/image";
+import SectionHead from "@/components/site/SectionHead";
+import { IMAGES, METHOD_STEPS } from "@/lib/site-data";
+
+export default function Method() {
+  return (
+    <section id="methode" className="border-b border-line bg-paper">
+      <div className="shell py-20 md:py-28">
+        <SectionHead
+          index="03"
+          kicker="La méthode"
+          title="Quatre temps, répétés jusqu’à ce que ça tienne"
+          description="Pas de séance improvisée, pas de programme photocopié. Un cycle de quatre semaines, mesuré puis réécrit."
+        />
+
+        <div className="mt-12 grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+          <div className="relative aspect-[4/5] overflow-hidden bg-ink lg:sticky lg:top-24 lg:aspect-[4/5]">
+            <Image
+              src={IMAGES.barbell}
+              alt="Mains agrippant une barre d’haltérophilie couverte de craie"
+              className="h-full w-full"
+              fittingType="fill"
+            />
+            <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between p-5 font-mono text-[9px] uppercase tracking-[0.22em] text-paper/70">
+              <span>Densité · Tension · Contrôle</span>
+              <span className="text-pulse">Fig. 01</span>
+            </div>
+          </div>
+
+          <ol className="divide-y divide-line border-y border-line">
+            {METHOD_STEPS.map((step) => (
+              <li key={step.n} className="grid gap-3 py-7 md:grid-cols-[80px_1fr] md:gap-8">
+                <span className="font-display text-3xl leading-none text-pulse/90">{step.n}</span>
+                <div>
+                  <h3 className="font-display text-lg uppercase leading-tight text-ink md:text-xl">{step.title}</h3>
+                  <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink/60">{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}

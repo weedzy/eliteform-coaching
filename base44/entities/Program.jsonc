@@ -1,0 +1,83 @@
+{
+  "name": "Program",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Nom du programme"
+    },
+    "slug": {
+      "type": "string",
+      "description": "Identifiant lisible dans l'URL"
+    },
+    "price": {
+      "type": "number",
+      "description": "Prix en euros"
+    },
+    "weeks": {
+      "type": "number",
+      "description": "Dur\u00e9e en semaines"
+    },
+    "sessions_per_week": {
+      "type": "number",
+      "description": "S\u00e9ances par semaine"
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "D\u00e9butant",
+        "Tous niveaux",
+        "Interm\u00e9diaire",
+        "Avanc\u00e9"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "yellow",
+        "red"
+      ]
+    },
+    "objective": {
+      "type": "string",
+      "description": "Objectif principal vis\u00e9"
+    },
+    "description": {
+      "type": "string"
+    },
+    "includes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "image_url": {
+      "type": "string"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "name",
+    "price"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
