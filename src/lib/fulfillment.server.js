@@ -1,4 +1,11 @@
-import { getCheckoutSession, getSubscription, mapSubscriptionStatus, periodEnd } from "@/lib/stripe.server";
+import {
+  cancelSubscription,
+  getCheckoutSession,
+  getInvoice,
+  getSubscription,
+  mapSubscriptionStatus,
+  periodEnd,
+} from "@/lib/stripe.server";
 
 const asArray = (res) => (Array.isArray(res) ? res : res?.items ?? []);
 const CURRENCY = "eur";
@@ -161,7 +168,43 @@ export async function revokeForCharge(base44, charge) {
     });
   }
 
-  return { status: "revoked", purchases: purchases.length, bookings: bookings.length };
+  // Abonnement de coaching : le prélèvement remboursé porte sur une facture,
+  // qui désigne l'abonnement. L'accompagnement s'arrête et les prélèvements suivants aussi.
+  const subscriptionId = await subscriptionForCharge(charge);
+  let plans = 0;
+  if (subscriptionId) {
+    const records = asArray(
+      await base44.entities.CoachingSubscription.filter({ subscription_id: subscriptionId }, { limit: 5 }),
+    );
+    for (const record of records) {
+      if (record.subscription_status === "canceled") continue;
+      try {
+        await cancelSubscription(subscriptionId);
+      } catch (error) {
+        console.error("Résiliation Stripe impossible", subscriptionId, error?.message);
+      }
+      await base44.entities.CoachingSubscription.update(record.id, { subscription_status: "canceled" });
+      plans += 1;
+    }
+  }
+
+  return { status: "revoked", purchases: purchases.length, bookings: bookings.length, plans };
+}
+
+// Retrouve l'abonnement concerné par un remboursement, via la facture du prélèvement.
+async function subscriptionForCharge(charge) {
+  const invoiceId =
+    typeof charge.invoice === "string" ? charge.invoice : charge.invoice?.id || "";
+  if (!invoiceId) return "";
+  try {
+    const invoice = await getInvoice(invoiceId);
+    return typeof invoice?.subscription === "string"
+      ? invoice.subscription
+      : invoice?.subscription?.id || "";
+  } catch (error) {
+    console.error("Facture illisible", invoiceId, error?.message);
+    return "";
+  }
 }
 
 // Renouvellements, pauses et résiliations reçus par webhook.

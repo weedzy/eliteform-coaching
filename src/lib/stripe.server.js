@@ -70,6 +70,9 @@ export const getCheckoutSession = (id) =>
 export const getSubscription = (id) =>
   stripeRequest(`/subscriptions/${encodeURIComponent(id)}`, { method: "GET" });
 
+export const getInvoice = (id) =>
+  stripeRequest(`/invoices/${encodeURIComponent(id)}`, { method: "GET" });
+
 export const cancelSubscription = (id) =>
   stripeRequest(`/subscriptions/${encodeURIComponent(id)}`, { method: "DELETE" });
 

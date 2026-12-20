@@ -8,6 +8,7 @@ import {
   buildCheckoutSessionParams,
   cancelSubscription,
   createCheckoutSession,
+  getCheckoutSession,
   getPublishableKey,
   getSubscription,
   mapSubscriptionStatus,
@@ -16,6 +17,26 @@ import {
 import { finalizeCheckout } from "@/lib/fulfillment.server";
 
 const asArray = (res) => (Array.isArray(res) ? res : res?.items ?? []);
+
+// Un paiement déjà ouvert chez Stripe est réutilisé tel quel : deux clics ne peuvent
+// donc pas donner deux prélèvements pour le même achat.
+async function openCheckout(base44, query) {
+  const pendings = asArray(
+    await base44.asServiceRole.entities.PendingCheckout.filter(query, { sort: "-created_date", limit: 5 }),
+  );
+  for (const pending of pendings) {
+    if (!pending.checkout_id) continue;
+    try {
+      const session = await getCheckoutSession(pending.checkout_id);
+      if (session?.status === "open" && session?.client_secret) {
+        return { checkout_id: session.id, client_secret: session.client_secret };
+      }
+    } catch (error) {
+      if (error?.status !== 404) throw error;
+    }
+  }
+  return null;
+}
 
 export const listPrograms = createServerFn({ method: "GET" }).handler(async ({ context }) => {
   const res = await context.getBase44().entities.Program.filter({ active: true }, { sort: "price", limit: 24 });
@@ -198,6 +219,13 @@ export const createProgramCheckout = createServerFn({ method: "POST" })
       throw new Error("Vous avez déjà acheté ce programme.");
     }
 
+    const opened = await openCheckout(base44, {
+      kind: "program",
+      program_id: program.id,
+      buyer_user_id: context.user.id,
+    });
+    if (opened) return opened;
+
     const amount = Math.round(Number(program.price) * 100);
     if (!Number.isFinite(amount) || amount <= 0) throw new Error("Prix du programme invalide.");
 
@@ -233,6 +261,9 @@ export const createSessionCheckout = createServerFn({ method: "POST" })
     if (booking.created_by_id !== context.user.id) throw new Error("Cette séance ne vous appartient pas.");
     if (booking.status !== "confirmed") throw new Error("Cette séance est annulée.");
     if (booking.payment_status === "paid") throw new Error("Cette séance est déjà réglée.");
+
+    const opened = await openCheckout(base44, { kind: "session", booking_id: booking.id });
+    if (opened) return opened;
 
     const amount = Math.round(Number(booking.price) * 100);
     if (!Number.isFinite(amount) || amount <= 0) throw new Error("Cette séance ne demande pas de paiement.");
@@ -281,6 +312,13 @@ export const createCoachingCheckout = createServerFn({ method: "POST" })
       ),
     )[0];
     if (existing) throw new Error("Vous êtes déjà abonné à cette formule.");
+
+    const opened = await openCheckout(base44, {
+      kind: "coaching",
+      formula_id: formula.id,
+      buyer_user_id: context.user.id,
+    });
+    if (opened) return opened;
 
     const session = await createCheckoutSession(
       buildCheckoutSessionParams({
