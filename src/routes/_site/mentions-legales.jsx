@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import BackButton from "@/components/site/BackButton";
 import { BRAND } from "@/lib/site-data";
 
 export const Route = createFileRoute("/_site/mentions-legales")({
@@ -10,6 +11,7 @@ function LegalPage() {
   return (
     <section className="bg-paper">
       <div className="shell max-w-3xl py-16 md:py-24">
+        <BackButton className="mb-8" />
         <h1 className="font-display text-[clamp(1.8rem,4vw,2.8rem)] uppercase leading-tight text-ink">
           Mentions légales
         </h1>

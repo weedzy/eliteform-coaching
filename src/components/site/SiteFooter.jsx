@@ -27,14 +27,14 @@ export default function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <a href="/#offres" className="text-paper/70 transition-colors hover:text-pulse">
+                <Link to="/" hash="offres" className="text-paper/70 transition-colors hover:text-pulse">
                   Formules & tarifs
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/#methode" className="text-paper/70 transition-colors hover:text-pulse">
+                <Link to="/" hash="methode" className="text-paper/70 transition-colors hover:text-pulse">
                   La méthode
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -65,9 +65,9 @@ export default function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <a href="/#faq" className="text-paper/70 transition-colors hover:text-pulse">
+                <Link to="/" hash="faq" className="text-paper/70 transition-colors hover:text-pulse">
                   Questions fréquentes
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

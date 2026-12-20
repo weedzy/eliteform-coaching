@@ -2,6 +2,7 @@ import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-r
 import { DefaultCatchBoundary } from "@/components/DefaultCatchBoundary";
 import { NotFound } from "@/components/NotFound";
 import { Toaster } from "@/components/ui/sonner";
+import NativeAppClass from "@/components/site/NativeAppClass";
 import { AuthProvider } from "@/lib/AuthContext";
 import { Base44Scripts } from "base44:document";
 import appCss from "@/index.css?url";
@@ -11,7 +12,7 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "ÉLAN — Coaching sportif sur mesure" },
       { name: "description", content: "Coaching sportif individuel à Paris et à distance : force, endurance, longévité. Bilan offert, séances encadrées, programmes d'entraînement à télécharger." },
     ],
@@ -35,6 +36,7 @@ function RootComponent() {
   return (
     <AuthProvider>
       <Outlet />
+      <NativeAppClass />
       <Toaster />
     </AuthProvider>
   );

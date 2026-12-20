@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import BackButton from "@/components/site/BackButton";
 import { finalizePurchase } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/_site/paiement-confirme")({
@@ -45,6 +46,7 @@ function PaymentConfirmation() {
   return (
     <section className="bg-paper">
       <div className="shell max-w-3xl py-16 md:py-24">
+        <BackButton className="mb-8" />
         <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.26em] text-steel">
           <span className="h-1.5 w-1.5 bg-pulse" />
           Commande

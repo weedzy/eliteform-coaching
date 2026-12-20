@@ -106,6 +106,20 @@ export const getMyBookings = createServerFn({ method: "GET" })
     return asArray(res);
   });
 
+export const deleteMyAccount = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44().asServiceRole;
+    const userId = context.user.id;
+
+    await base44.entities.Booking.deleteMany({ created_by_id: userId });
+    await base44.entities.ProgramPurchase.deleteMany({ buyer_user_id: userId });
+    await base44.entities.PendingCheckout.deleteMany({ buyer_user_id: userId });
+    await base44.entities.User.delete(userId);
+
+    return { ok: true };
+  });
+
 export const cancelBooking = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ id: z.string().min(1).max(64) }))

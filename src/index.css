@@ -118,3 +118,66 @@
     @apply h-px w-full bg-line;
   }
 }
+
+/* --- Application installée uniquement (classe `native-app` sur <html>) --- */
+/* Le site web dans un navigateur n'est jamais concerné par ces règles. */
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+html.native-app,
+html.native-app body {
+  overscroll-behavior-y: none;
+}
+
+html.native-app {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.native-app button,
+html.native-app nav a,
+html.native-app [role="button"] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html.native-app button,
+html.native-app input,
+html.native-app select,
+html.native-app textarea {
+  min-height: 44px;
+}
+
+/* Les petites étiquettes mono (9–10 px) deviennent lisibles sur téléphone. */
+html.native-app .font-mono {
+  font-size: 12px;
+}
+
+/* Dégagement sous le contenu pour la barre d'onglets flottante. */
+.native-content-space {
+  padding-bottom: calc(84px + max(0px, env(safe-area-inset-bottom, 0px) - 8px));
+}
+
+@media (min-width: 1024px) {
+  .native-content-space {
+    padding-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .native-push {
+    animation: native-push 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes native-push {
+  from {
+    opacity: 0;
+    transform: translate3d(16px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}

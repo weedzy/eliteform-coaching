@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Image } from "@/components/ui/image";
 import { IMAGES, STATS } from "@/lib/site-data";
 
@@ -31,19 +32,19 @@ export default function Hero() {
               progresser un corps précis — du premier squat à la compétition.
             </p>
             <div className="flex flex-wrap items-center gap-3">
-              <a
-                href="/reserver"
+              <Link
+                to="/reserver"
                 className="group inline-flex items-center gap-3 rounded-md bg-paper px-6 py-4 font-mono text-[10px] uppercase tracking-[0.22em] text-ink transition-colors hover:bg-pulse hover:text-white"
               >
                 Réserver le bilan offert
                 <span className="transition-transform group-hover:translate-x-1">→</span>
-              </a>
-              <a
-                href="/programmes"
+              </Link>
+              <Link
+                to="/programmes"
                 className="inline-flex items-center rounded-md border border-paper/30 px-6 py-4 font-mono text-[10px] uppercase tracking-[0.22em] text-paper/80 transition-colors hover:border-paper hover:text-paper"
               >
                 Voir les programmes
-              </a>
+              </Link>
             </div>
           </div>
         </div>

@@ -17,7 +17,7 @@ export default function SiteHeader() {
   const { isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur-sm">
+    <header className="safe-top sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur-sm">
       <div className="shell flex h-16 items-center justify-between gap-6">
         <Link to="/" className="flex items-baseline gap-2" onClick={() => setOpen(false)}>
           <span className="font-display text-xl uppercase leading-none tracking-[-0.02em] text-ink">{BRAND.name}</span>
@@ -65,12 +65,12 @@ export default function SiteHeader() {
               Connexion
             </button>
           )}
-          <a
-            href="/reserver"
+          <Link
+            to="/reserver"
             className="bg-ink px-5 py-3 font-mono text-[10px] uppercase tracking-[0.22em] text-paper transition-colors hover:bg-pulse"
           >
             Réserver
-          </a>
+          </Link>
         </div>
 
         <button
@@ -107,13 +107,13 @@ export default function SiteHeader() {
                 </a>
               )
             )}
-            <a
-              href="/reserver"
+            <Link
+              to="/reserver"
               onClick={() => setOpen(false)}
               className="my-4 bg-pulse px-5 py-4 text-center font-mono text-[11px] uppercase tracking-[0.22em] text-white"
             >
               Réserver une séance
-            </a>
+            </Link>
           </nav>
         </div>
       ) : null}

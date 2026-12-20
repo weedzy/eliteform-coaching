@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/lib/AuthContext";
 import { createBooking, getAvailability } from "@/lib/server-fns";
 import { SESSION_TYPES } from "@/lib/site-data";
@@ -92,18 +93,18 @@ export default function BookingWizard({ initialType }) {
           Votre séance est enregistrée. Vous pouvez la consulter ou l’annuler à tout moment depuis votre espace.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <a
-            href="/compte"
+          <Link
+            to="/compte"
             className="rounded-md bg-ink px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse"
           >
             Voir mon espace
-          </a>
-          <a
-            href="/"
+          </Link>
+          <Link
+            to="/"
             className="rounded-md border border-ink/20 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-ink transition-colors hover:border-ink"
           >
             Retour à l’accueil
-          </a>
+          </Link>
         </div>
       </div>
     );

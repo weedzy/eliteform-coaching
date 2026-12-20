@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Image } from "@/components/ui/image";
 import SectionHead from "@/components/site/SectionHead";
 
@@ -13,21 +14,21 @@ export default function ProgramsTeaser({ programs }) {
           title="S’entraîner seul, mais pas sans plan"
           description="Trois programmes numériques écrits par le coach, à suivre à votre rythme. Paiement unique, accès immédiat dans votre espace."
           action={
-            <a
-              href="/programmes"
+            <Link
+              to="/programmes"
               className="inline-flex border border-ink/20 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper"
             >
               Tous les programmes
-            </a>
+            </Link>
           }
         />
 
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {list.map((program) => (
-            <a
+            <Link
               key={program.id}
-              href="/programmes"
-              className="group flex flex-col overflow-hidden rounded-md border border-line bg-white transition-colors hover:border-ink/30"
+              to="/programmes"
+              className="group flex flex-col overflow-hidden rounded-md border border-line bg-card transition-colors hover:border-ink/30"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-ink">
                 <Image
@@ -52,7 +53,7 @@ export default function ProgramsTeaser({ programs }) {
                   </span>
                 </div>
               </div>
-            </a>
+            </Link>
           ))}
         </div>
       </div>

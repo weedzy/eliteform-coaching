@@ -1,7 +1,20 @@
-import { useState } from "react";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { cancelBooking, getMyBookings, getMyPurchases } from "@/lib/server-fns";
+import { useEffect, useState } from "react";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { cancelBooking, deleteMyAccount, getMyBookings, getMyPurchases } from "@/lib/server-fns";
 import { formatSlotDate } from "@/lib/booking-slots";
+import { useAuth } from "@/lib/AuthContext";
+import BackButton from "@/components/site/BackButton";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/_authed/compte")({
   head: () => ({ meta: [{ title: "Mon espace — ÉLAN" }] }),
@@ -15,27 +28,48 @@ export const Route = createFileRoute("/_authed/compte")({
 function ComptePage() {
   const { bookings, purchases } = Route.useLoaderData();
   const router = useRouter();
-  const [busy, setBusy] = useState(null);
+  const { logout } = useAuth();
+  const [items, setItems] = useState(bookings);
   const [error, setError] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
+  useEffect(() => {
+    setItems(bookings);
+  }, [bookings]);
+
+  // Annulation optimiste : la séance quitte la liste immédiatement, et revient si l'appel échoue.
   const cancel = async (id) => {
-    setBusy(id);
     setError("");
+    const previous = items;
+    setItems((list) => list.map((booking) => (booking.id === id ? { ...booking, status: "cancelled" } : booking)));
     try {
       await cancelBooking({ data: { id } });
       await router.invalidate();
     } catch (err) {
+      setItems(previous);
       setError(err?.message || "L’annulation n’a pas abouti.");
-    } finally {
-      setBusy(null);
     }
   };
 
-  const upcoming = bookings.filter((b) => b.status === "confirmed");
+  const removeAccount = async () => {
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await deleteMyAccount();
+      logout();
+    } catch (err) {
+      setDeleteError(err?.message || "La suppression n’a pas abouti.");
+      setDeleting(false);
+    }
+  };
+
+  const upcoming = items.filter((b) => b.status === "confirmed");
 
   return (
     <section className="bg-paper">
       <div className="shell py-12 md:py-20">
+        <BackButton className="mb-8" />
         <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.26em] text-steel">
           <span className="h-1.5 w-1.5 bg-pulse" />
           Mon espace
@@ -51,23 +85,23 @@ function ComptePage() {
           <div>
             <h2 className="font-display text-lg uppercase text-ink">Séances à venir</h2>
             {upcoming.length === 0 ? (
-              <div className="mt-4 rounded-md border border-line bg-white p-6">
+              <div className="mt-4 rounded-md border border-line bg-card p-6">
                 <p className="text-[15px] leading-relaxed text-ink/60">
                   Aucune séance réservée pour le moment.
                 </p>
-                <a
-                  href="/reserver"
+                <Link
+                  to="/reserver"
                   className="mt-4 inline-block rounded-md bg-ink px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse"
                 >
                   Réserver une séance
-                </a>
+                </Link>
               </div>
             ) : (
               <ul className="mt-4 space-y-3">
                 {upcoming.map((booking) => (
                   <li
                     key={booking.id}
-                    className="flex flex-col gap-4 rounded-md border border-line bg-white p-5 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-4 rounded-md border border-line bg-card p-5 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div>
                       <div className="font-display text-base uppercase text-ink">{booking.session_name}</div>
@@ -81,21 +115,20 @@ function ComptePage() {
                     <button
                       type="button"
                       onClick={() => cancel(booking.id)}
-                      disabled={busy === booking.id}
                       className="shrink-0 rounded-md border border-ink/20 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.16em] text-ink transition-colors hover:border-destructive hover:text-destructive disabled:opacity-50"
                     >
-                      {busy === booking.id ? "Annulation…" : "Annuler"}
+                      Annuler
                     </button>
                   </li>
                 ))}
               </ul>
             )}
 
-            {bookings.some((b) => b.status === "cancelled") ? (
+            {items.some((b) => b.status === "cancelled") ? (
               <div className="mt-8">
                 <h3 className="font-mono text-[9px] uppercase tracking-[0.2em] text-steel">Séances annulées</h3>
                 <ul className="mt-3 space-y-2">
-                  {bookings
+                  {items
                     .filter((b) => b.status === "cancelled")
                     .map((booking) => (
                       <li
@@ -116,19 +149,19 @@ function ComptePage() {
           <div>
             <h2 className="font-display text-lg uppercase text-ink">Mes programmes</h2>
             {purchases.length === 0 ? (
-              <div className="mt-4 rounded-md border border-line bg-white p-6">
+              <div className="mt-4 rounded-md border border-line bg-card p-6">
                 <p className="text-[15px] leading-relaxed text-ink/60">Aucun programme commandé.</p>
-                <a
-                  href="/programmes"
+                <Link
+                  to="/programmes"
                   className="mt-4 inline-block font-mono text-[10px] uppercase tracking-[0.2em] text-ink underline underline-offset-4 hover:text-pulse"
                 >
                   Voir les programmes
-                </a>
+                </Link>
               </div>
             ) : (
               <ul className="mt-4 space-y-3">
                 {purchases.map((purchase) => (
-                  <li key={purchase.id} className="rounded-md border border-line bg-white p-5">
+                  <li key={purchase.id} className="rounded-md border border-line bg-card p-5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="font-display text-base uppercase text-ink">{purchase.program_name}</div>
                       <span
@@ -151,6 +184,44 @@ function ComptePage() {
               </ul>
             )}
           </div>
+        </div>
+
+        <div className="mt-16 border-t border-line pt-8">
+          <h2 className="font-display text-lg uppercase text-ink">Supprimer mon compte</h2>
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink/60">
+            Cette action supprime définitivement votre compte, vos séances réservées et vos accès aux programmes
+            achetés. Aucune de ces données ne pourra être récupérée ensuite.
+          </p>
+          {deleteError ? <p className="mt-3 text-[13px] text-destructive">{deleteError}</p> : null}
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <button
+                type="button"
+                className="mt-5 rounded-md border border-destructive/40 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground"
+              >
+                Supprimer mon compte
+              </button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Supprimer définitivement votre compte ?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Vos séances, vos accès aux programmes et votre espace membre seront supprimés. Cette action est
+                  irréversible.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Annuler</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={removeAccount}
+                  disabled={deleting}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  {deleting ? "Suppression…" : "Supprimer"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </div>
     </section>

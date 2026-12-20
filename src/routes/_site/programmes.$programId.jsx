@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Image } from "@/components/ui/image";
 import BuyProgram from "@/components/programs/BuyProgram";
+import BackButton from "@/components/site/BackButton";
 import { getProgram } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/_site/programmes/$programId")({
@@ -23,8 +24,9 @@ function ProgramPage() {
 
   return (
     <>
-      <section className="border-b border-line bg-white">
-        <div className="shell py-10">
+      <section className="border-b border-line bg-card">
+        <div className="shell flex flex-wrap items-center gap-4 py-10">
+          <BackButton />
           <Link
             to="/programmes"
             className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/50 transition-colors hover:text-pulse"
@@ -84,7 +86,7 @@ function ProgramPage() {
           </div>
 
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="rounded-md border border-line bg-white p-6 md:p-8">
+            <div className="rounded-md border border-line bg-card p-6 md:p-8">
               <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-steel">Programme complet</div>
               <h1 className="mt-3 font-display text-[clamp(1.7rem,3.4vw,2.4rem)] uppercase leading-[0.95] text-ink">
                 {program.name}

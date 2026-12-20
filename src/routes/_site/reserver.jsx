@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import BookingWizard from "@/components/booking/BookingWizard";
+import BackButton from "@/components/site/BackButton";
 import { BRAND } from "@/lib/site-data";
 
 export const Route = createFileRoute("/_site/reserver")({
@@ -25,6 +26,7 @@ function ReserverPage() {
   return (
     <section className="bg-paper">
       <div className="shell py-12 md:py-20">
+        <BackButton className="mb-8" />
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
           <div>
             <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.26em] text-steel">
