@@ -9,12 +9,26 @@ export default function CheckoutButton({ label, onCreate }) {
   const start = async () => {
     setError("");
     setPaying(true);
+
+    // La page de paiement Stripe ne peut pas s'afficher dans un cadre : dans l'aperçu,
+    // on ouvre un onglet dès le clic, puis on le dirige vers le paiement.
+    const framed = window.self !== window.top;
+    const tab = framed ? window.open("", "_blank") : null;
+    if (framed && !tab) {
+      setError("Autorisez les fenêtres pop-up pour continuer vers le paiement.");
+      setPaying(false);
+      return;
+    }
+    if (tab) tab.opener = null;
+
     try {
       const checkout = await onCreate();
       const url = checkout?.redirect_url;
       if (!url) throw new Error("Le paiement n’a pas pu être ouvert.");
-      window.location.href = url;
+      if (tab) tab.location.replace(url);
+      else window.location.assign(url);
     } catch (err) {
+      tab?.close();
       setError(err?.message || "Le paiement n’a pas abouti. Réessayez.");
       setPaying(false);
     }
