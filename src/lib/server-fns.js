@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { SESSION_TYPES } from "@/lib/site-data";
-import { HORIZON_DAYS, SLOT_TIMES, isoDate, isSlotDay } from "@/lib/booking-slots";
+import { HORIZON_DAYS, isoDate, isSlotDay, slotTimesFor } from "@/lib/booking-slots";
 
 const asArray = (res) => (Array.isArray(res) ? res : res?.items ?? []);
 
@@ -37,7 +37,7 @@ export const getAvailability = createServerFn({ method: "GET" }).handler(async (
     d.setUTCDate(d.getUTCDate() + i);
     if (!isSlotDay(d)) continue;
     const key = isoDate(d);
-    const slots = SLOT_TIMES.filter((t) => !taken.has(`${key}T${t}`));
+    const slots = slotTimesFor(d).filter((t) => !taken.has(`${key}T${t}`));
     if (slots.length) days.push({ date: key, slots });
   }
   return days;
@@ -61,20 +61,17 @@ export const createBooking = createServerFn({ method: "POST" })
     const base44 = context.getBase44();
     const type = SESSION_TYPES.find((t) => t.id === data.session_type);
     if (!type) throw new Error("Type de séance inconnu.");
-    if (!SLOT_TIMES.includes(data.slot_time)) throw new Error("Créneau invalide.");
-
     const slotDate = new Date(`${data.slot_date}T00:00:00Z`);
     if (Number.isNaN(slotDate.getTime()) || !isSlotDay(slotDate) || isoDate(slotDate) <= isoDate(new Date())) {
       throw new Error("Ce créneau n'est plus disponible.");
     }
+    if (!slotTimesFor(slotDate).includes(data.slot_time)) throw new Error("Créneau invalide.");
 
-    const existing = await base44.asServiceRole.entities.Booking.filter(
-      { slot_date: data.slot_date, slot_time: data.slot_time, status: "confirmed" },
-      { limit: 1 },
-    );
+    const slotQuery = { slot_date: data.slot_date, slot_time: data.slot_time, status: "confirmed" };
+    const existing = await base44.asServiceRole.entities.Booking.filter(slotQuery, { limit: 1 });
     if (asArray(existing).length) throw new Error("Ce créneau vient d'être réservé, choisissez-en un autre.");
 
-    return await base44.entities.Booking.create({
+    const booking = await base44.entities.Booking.create({
       session_type: type.id,
       session_name: type.name,
       duration_min: type.duration,
@@ -88,6 +85,16 @@ export const createBooking = createServerFn({ method: "POST" })
       notes: data.notes || "",
       status: "confirmed",
     });
+
+    // Deux réservations simultanées sur le même créneau : la plus ancienne est conservée.
+    const sameSlot = asArray(await base44.asServiceRole.entities.Booking.filter(slotQuery, { limit: 10 }));
+    const winner = sameSlot.slice().sort((a, b) => (a.id < b.id ? -1 : 1))[0];
+    if (winner && winner.id !== booking.id) {
+      await base44.asServiceRole.entities.Booking.update(booking.id, { status: "cancelled" });
+      throw new Error("Ce créneau vient d'être réservé, choisissez-en un autre.");
+    }
+
+    return booking;
   });
 
 export const getMyBookings = createServerFn({ method: "GET" })
