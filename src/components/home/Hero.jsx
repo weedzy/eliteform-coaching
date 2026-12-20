@@ -49,6 +49,13 @@ export default function Hero() {
                 <span className="transition-transform group-hover:translate-x-1">→</span>
               </Link>
               <Link
+                to="/"
+                hash="offres"
+                className="inline-flex min-h-[44px] items-center rounded-md border border-pulse/60 px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.22em] text-pulse transition-colors hover:bg-pulse hover:text-white"
+              >
+                Coaching sur mesure
+              </Link>
+              <Link
                 to="/programmes"
                 className="inline-flex min-h-[44px] items-center rounded-md border border-ink/30 px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.22em] text-ink/80 transition-colors hover:border-ink hover:text-ink"
               >
