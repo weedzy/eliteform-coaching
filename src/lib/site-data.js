@@ -10,7 +10,7 @@ export const BRAND = {
 };
 
 export const IMAGES = {
-  hero: "https://media.base44.com/images/public/6b274357c82efe84593334f7/4b77fb5b6ba091fd7411a0426f90c1fd_generated_3499129d.png",
+  hero: "https://media.base44.com/images/public/6b274357c82efe84593334f7/1c2baf0ae5c6551dffb30754871aa2e6_coaching-page1.jpg",
   coach: "https://media.base44.com/images/public/6b274357c82efe84593334f7/5c2ab9ef2d0581276155d10487685c58_generated_8e6c34bd.png",
   barbell: "https://media.base44.com/images/public/6b274357c82efe84593334f7/bccf1c0583ffb0e295bfbbb4faa323bb_generated_2d0e4f83.png",
   studio:

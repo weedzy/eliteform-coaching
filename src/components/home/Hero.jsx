@@ -7,10 +7,11 @@ export default function Hero() {
     <section className="relative isolate overflow-hidden bg-background text-ink">
       <Image
         src={IMAGES.hero}
-        alt="Athlète en effort sur une barre dans un studio en béton brut"
+        alt="Athlète en silhouette sur une machine Hammer Strength, enseigne néon rouge dans une salle sombre"
         className="absolute inset-0 h-full w-full"
         fittingType="fill"
-        focalPointX={0.62}
+        focalPointX={0.5}
+        focalPointY={0.5}
       />
       <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-background/30" />
       <div className="absolute inset-0 bg-gradient-to-t from-background via-background/25 to-background/60" />
