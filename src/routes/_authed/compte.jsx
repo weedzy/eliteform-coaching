@@ -3,7 +3,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { cancelBooking, deleteMyAccount, getMyBookings, getMyPurchases } from "@/lib/server-fns";
 import { formatSlotDate } from "@/lib/booking-slots";
 import { useAuth } from "@/lib/AuthContext";
-import BackButton from "@/components/site/BackButton";
+import TabRootHeader from "@/components/site/TabRootHeader";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -69,7 +69,7 @@ function ComptePage() {
   return (
     <section className="bg-paper">
       <div className="shell py-12 md:py-20">
-        <BackButton className="mb-8" />
+        <TabRootHeader className="mb-8" />
         <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.26em] text-steel">
           <span className="h-1.5 w-1.5 bg-pulse" />
           Mon espace

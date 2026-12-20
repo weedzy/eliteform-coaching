@@ -3,7 +3,7 @@ import { OFFERS } from "@/lib/site-data";
 
 export default function Offers() {
   return (
-    <section id="offres" className="border-b border-line bg-white">
+    <section id="offres" className="border-b border-line bg-card">
       <div className="shell py-20 md:py-28">
         <SectionHead
           index="06"
@@ -17,7 +17,7 @@ export default function Offers() {
             <article
               key={offer.id}
               className={`flex flex-col justify-between p-6 md:p-7 ${
-                offer.featured ? "bg-ink text-paper" : "bg-white text-ink"
+                offer.featured ? "bg-ink text-paper" : "bg-card text-ink"
               }`}
             >
               <div>

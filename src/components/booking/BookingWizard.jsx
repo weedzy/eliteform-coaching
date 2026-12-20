@@ -3,9 +3,12 @@ import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/lib/AuthContext";
 import { createBooking, getAvailability } from "@/lib/server-fns";
 import { SESSION_TYPES } from "@/lib/site-data";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatSlotDate, formatSlotDateShort } from "@/lib/booking-slots";
 
 const STEPS = ["Type de séance", "Créneau", "Coordonnées"];
+
+const GOALS = ["Perte de poids", "Prise de muscle", "Forme et bien-être", "Performance sportive"];
 
 export default function BookingWizard({ initialType }) {
   const { user, isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
@@ -80,7 +83,7 @@ export default function BookingWizard({ initialType }) {
 
   if (confirmed) {
     return (
-      <div className="rounded-md border border-line bg-white p-6 md:p-10">
+      <div className="rounded-md border border-line bg-card p-6 md:p-10">
         <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-pulse">Séance confirmée</div>
         <h2 className="mt-4 font-display text-2xl uppercase leading-tight text-ink md:text-3xl">
           {confirmed.session_name}
@@ -111,7 +114,7 @@ export default function BookingWizard({ initialType }) {
   }
 
   return (
-    <div className="rounded-md border border-line bg-white">
+    <div className="rounded-md border border-line bg-card">
       <div className="grid grid-cols-3 divide-x divide-line border-b border-line">
         {STEPS.map((label, index) => {
           const number = index + 1;
@@ -286,20 +289,25 @@ export default function BookingWizard({ initialType }) {
                   className="mt-1 w-full rounded-sm border border-line bg-paper px-3 py-3 text-[15px] text-ink outline-none focus:border-pulse"
                 />
               </label>
-              <label className="block">
+              <div className="block">
                 <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-steel">Objectif principal</span>
-                <select
-                  value={form.goal}
-                  onChange={setField("goal")}
-                  className="mt-1 w-full rounded-sm border border-line bg-paper px-3 py-3 text-[15px] text-ink outline-none focus:border-pulse"
+                <Select
+                  value={form.goal || "none"}
+                  onValueChange={(value) => setForm((prev) => ({ ...prev, goal: value === "none" ? "" : value }))}
                 >
-                  <option value="">À définir ensemble</option>
-                  <option value="Perte de poids">Perte de poids</option>
-                  <option value="Prise de muscle">Prise de muscle</option>
-                  <option value="Forme et bien-être">Forme et bien-être</option>
-                  <option value="Performance sportive">Performance sportive</option>
-                </select>
-              </label>
+                  <SelectTrigger className="mt-1 h-auto w-full rounded-sm border border-line bg-paper px-3 py-3 text-[15px] text-ink focus:border-pulse focus:ring-0">
+                    <SelectValue placeholder="À définir ensemble" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">À définir ensemble</SelectItem>
+                    {GOALS.map((goal) => (
+                      <SelectItem key={goal} value={goal}>
+                        {goal}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
             <label className="mt-4 block">

@@ -181,3 +181,15 @@ html.native-app .font-mono {
     transform: translate3d(0, 0, 0);
   }
 }
+
+/* Liens de texte : hauteur tactile confortable dans l'application installée seulement. */
+html.native-app footer li > a,
+html.native-app footer ul a,
+html.native-app p a,
+html.native-app li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}

@@ -42,7 +42,7 @@ function ProgramsPage() {
       <section className="bg-paper">
         <div className="shell py-16 md:py-24">
           {programs.length === 0 ? (
-            <p className="border border-line bg-white p-8 text-[15px] text-ink/60">
+            <p className="border border-line bg-card p-8 text-[15px] text-ink/60">
               Les programmes arrivent très bientôt. En attendant, réservez un bilan pour construire votre plan sur mesure.
             </p>
           ) : (
@@ -52,7 +52,7 @@ function ProgramsPage() {
                   key={program.id}
                   to="/programmes/$programId"
                   params={{ programId: program.id }}
-                  className="group flex flex-col overflow-hidden rounded-md border border-line bg-white transition-colors hover:border-ink/30"
+                  className="group flex flex-col overflow-hidden rounded-md border border-line bg-card transition-colors hover:border-ink/30"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden bg-ink">
                     {program.image_url ? (

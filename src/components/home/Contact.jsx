@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SectionHead from "@/components/site/SectionHead";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { sendContactMessage } from "@/lib/server-fns";
 import { BRAND, OBJECTIVES } from "@/lib/site-data";
 
@@ -69,7 +70,7 @@ export default function Contact() {
             </div>
           </div>
 
-          <div className="rounded-md border border-line bg-white p-6 md:p-8">
+          <div className="rounded-md border border-line bg-card p-6 md:p-8">
             {state === "sent" ? (
               <div>
                 <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-pulse">Message envoyé</div>
@@ -113,21 +114,25 @@ export default function Contact() {
                     className="mt-1 w-full rounded-sm border border-line bg-paper px-3 py-3 text-[15px] text-ink outline-none focus:border-pulse"
                   />
                 </label>
-                <label className="block">
+                <div className="block">
                   <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-steel">Objectif</span>
-                  <select
-                    value={form.goal}
-                    onChange={setField("goal")}
-                    className="mt-1 w-full rounded-sm border border-line bg-paper px-3 py-3 text-[15px] text-ink outline-none focus:border-pulse"
+                  <Select
+                    value={form.goal || "none"}
+                    onValueChange={(value) => setForm((prev) => ({ ...prev, goal: value === "none" ? "" : value }))}
                   >
-                    <option value="">À définir ensemble</option>
-                    {OBJECTIVES.map((objective) => (
-                      <option key={objective.label} value={objective.label}>
-                        {objective.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    <SelectTrigger className="mt-1 h-auto w-full rounded-sm border border-line bg-paper px-3 py-3 text-[15px] text-ink focus:border-pulse focus:ring-0">
+                      <SelectValue placeholder="À définir ensemble" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">À définir ensemble</SelectItem>
+                      {OBJECTIVES.map((objective) => (
+                        <SelectItem key={objective.label} value={objective.label}>
+                          {objective.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
                 <label className="block sm:col-span-2">
                   <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-steel">Message</span>
                   <textarea

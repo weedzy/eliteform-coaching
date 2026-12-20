@@ -4,7 +4,7 @@ import { FAQ } from "@/lib/site-data";
 
 export default function Faq() {
   return (
-    <section id="faq" className="border-b border-line bg-white">
+    <section id="faq" className="border-b border-line bg-card">
       <div className="shell py-20 md:py-28">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <SectionHead index="08" kicker="Questions" title="Ce qu’on me demande le plus" />

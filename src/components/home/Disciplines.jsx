@@ -16,7 +16,7 @@ export default function Disciplines() {
           {DISCIPLINES.map((item) => (
             <article
               key={item.name}
-              className="group flex flex-col justify-between bg-paper p-6 transition-colors hover:bg-white md:p-8"
+              className="group flex flex-col justify-between bg-paper p-6 transition-colors hover:bg-card md:p-8"
             >
               <div>
                 <div className="flex items-baseline justify-between font-mono text-[9px] uppercase tracking-[0.24em] text-steel">

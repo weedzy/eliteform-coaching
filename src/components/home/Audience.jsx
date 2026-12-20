@@ -3,7 +3,7 @@ import { AUDIENCE, OBJECTIVES } from "@/lib/site-data";
 
 export default function Audience() {
   return (
-    <section id="pour-qui" className="border-b border-line bg-white">
+    <section id="pour-qui" className="border-b border-line bg-card">
       <div className="shell py-20 md:py-28">
         <SectionHead
           index="02"
@@ -28,7 +28,7 @@ export default function Audience() {
           <span className="kicker">Objectifs traités</span>
           <div className="mt-4 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {OBJECTIVES.map((objective) => (
-              <div key={objective.label} className="bg-white p-5">
+              <div key={objective.label} className="bg-card p-5">
                 <div className="font-display text-base uppercase leading-tight text-ink">{objective.label}</div>
                 <div className="mt-2 font-mono text-[9px] uppercase tracking-[0.2em] text-steel">{objective.note}</div>
               </div>
