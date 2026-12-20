@@ -6,11 +6,29 @@
       "type": "string",
       "description": "Identifiant du paiement ouvert chez PayPal"
     },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "program",
+        "session"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "program",
+      "description": "Ce que ce paiement d\u00e9bloque"
+    },
     "program_id": {
       "type": "string"
     },
+    "booking_id": {
+      "type": "string",
+      "description": "S\u00e9ance concern\u00e9e pour un paiement de s\u00e9ance"
+    },
     "program_name": {
-      "type": "string"
+      "type": "string",
+      "description": "Libell\u00e9 de ce qui est achet\u00e9"
     },
     "amount_cents": {
       "type": "number",
@@ -29,7 +47,6 @@
   },
   "required": [
     "checkout_id",
-    "program_id",
     "buyer_user_id"
   ],
   "rls": {

@@ -3,6 +3,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { cancelBooking, deleteMyAccount, getMyBookings, getMyPurchases } from "@/lib/server-fns";
 import { formatSlotDate } from "@/lib/booking-slots";
 import { useAuth } from "@/lib/AuthContext";
+import SessionPayment from "@/components/booking/SessionPayment";
 import TabRootHeader from "@/components/site/TabRootHeader";
 import {
   AlertDialog,
@@ -33,6 +34,7 @@ function ComptePage() {
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [payingId, setPayingId] = useState(null);
 
   useEffect(() => {
     setItems(bookings);
@@ -99,26 +101,51 @@ function ComptePage() {
             ) : (
               <ul className="mt-4 space-y-3">
                 {upcoming.map((booking) => (
-                  <li
-                    key={booking.id}
-                    className="flex flex-col gap-4 rounded-md border border-line bg-card p-5 sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div>
-                      <div className="font-display text-base uppercase text-ink">{booking.session_name}</div>
-                      <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-steel">
-                        {formatSlotDate(booking.slot_date)} · {booking.slot_time} · {booking.duration_min} min
+                  <li key={booking.id} className="rounded-md border border-line bg-card p-5">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <div className="font-display text-base uppercase text-ink">{booking.session_name}</div>
+                        <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-steel">
+                          {formatSlotDate(booking.slot_date)} · {booking.slot_time} · {booking.duration_min} min
+                        </div>
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-ink/50">
+                          <span>{booking.price === 0 ? "Séance offerte" : `${booking.price} €`}</span>
+                          {booking.payment_status === "paid" ? (
+                            <span className="bg-ink px-2 py-1 font-mono text-[8px] uppercase tracking-[0.16em] text-paper">
+                              Réglée
+                            </span>
+                          ) : null}
+                          {booking.payment_status === "pending" ? (
+                            <span className="bg-mist px-2 py-1 font-mono text-[8px] uppercase tracking-[0.16em] text-pulse">
+                              À régler
+                            </span>
+                          ) : null}
+                        </div>
                       </div>
-                      <div className="mt-1 text-[13px] text-ink/50">
-                        {booking.price === 0 ? "Séance offerte" : `${booking.price} €`}
+                      <div className="flex shrink-0 items-center gap-2">
+                        {booking.payment_status === "pending" ? (
+                          <button
+                            type="button"
+                            onClick={() => setPayingId(payingId === booking.id ? null : booking.id)}
+                            className="rounded-md bg-pulse px-4 py-2 font-mono text-[9px] uppercase tracking-[0.16em] text-white transition-colors hover:bg-pulse/85"
+                          >
+                            {payingId === booking.id ? "Fermer" : `Régler ${booking.price} €`}
+                          </button>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={() => cancel(booking.id)}
+                          className="rounded-md border border-ink/20 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.16em] text-ink transition-colors hover:border-destructive hover:text-destructive disabled:opacity-50"
+                        >
+                          Annuler
+                        </button>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => cancel(booking.id)}
-                      className="shrink-0 rounded-md border border-ink/20 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.16em] text-ink transition-colors hover:border-destructive hover:text-destructive disabled:opacity-50"
-                    >
-                      Annuler
-                    </button>
+                    {payingId === booking.id ? (
+                      <div className="mt-5 border-t border-line pt-5">
+                        <SessionPayment booking={booking} />
+                      </div>
+                    ) : null}
                   </li>
                 ))}
               </ul>

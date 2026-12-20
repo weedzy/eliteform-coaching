@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/lib/AuthContext";
 import { createBooking, getAvailability } from "@/lib/server-fns";
+import SessionPayment from "@/components/booking/SessionPayment";
 import { SESSION_TYPES } from "@/lib/site-data";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatSlotDate, formatSlotDateShort } from "@/lib/booking-slots";
@@ -23,6 +24,7 @@ export default function BookingWizard({ initialType }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [confirmed, setConfirmed] = useState(null);
+  const [payLater, setPayLater] = useState(false);
 
   const type = SESSION_TYPES.find((t) => t.id === typeId) || SESSION_TYPES[0];
 
@@ -81,6 +83,33 @@ export default function BookingWizard({ initialType }) {
     }
   };
 
+  if (confirmed && confirmed.payment_status === "pending" && !payLater) {
+    return (
+      <div className="rounded-md border border-line bg-card p-6 md:p-10">
+        <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-pulse">Dernière étape · règlement</div>
+        <h2 className="mt-4 font-display text-2xl uppercase leading-tight text-ink md:text-3xl">
+          {confirmed.session_name} · {confirmed.price} €
+        </h2>
+        <p className="mt-4 text-[16px] text-ink/70">
+          {formatSlotDate(confirmed.slot_date)} à {confirmed.slot_time} · {confirmed.duration_min} min
+        </p>
+        <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-ink/60">
+          Votre créneau est réservé. Réglez la séance pour la confirmer définitivement.
+        </p>
+        <div className="mt-6 max-w-sm">
+          <SessionPayment booking={confirmed} />
+        </div>
+        <button
+          type="button"
+          onClick={() => setPayLater(true)}
+          className="mt-6 font-mono text-[10px] uppercase tracking-[0.2em] text-ink/60 underline underline-offset-4 transition-colors hover:text-pulse"
+        >
+          Payer plus tard depuis mon espace
+        </button>
+      </div>
+    );
+  }
+
   if (confirmed) {
     return (
       <div className="rounded-md border border-line bg-card p-6 md:p-10">
@@ -95,6 +124,9 @@ export default function BookingWizard({ initialType }) {
         <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-ink/60">
           Votre séance est enregistrée. Vous pouvez la consulter ou l’annuler à tout moment depuis votre espace.
         </p>
+        {confirmed.payment_status === "pending" ? (
+          <p className="mt-3 text-[14px] text-pulse">Règlement en attente — à régler depuis votre espace.</p>
+        ) : null}
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             to="/compte"

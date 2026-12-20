@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import BackButton from "@/components/site/BackButton";
+import { formatSlotDate } from "@/lib/booking-slots";
 import { finalizePurchase } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/_site/paiement-confirme")({
@@ -42,6 +43,7 @@ function PaymentConfirmation() {
   }, [checkout_id]);
 
   const paid = result.status === "paid";
+  const isSession = result.kind === "session";
 
   return (
     <section className="bg-paper">
@@ -64,8 +66,21 @@ function PaymentConfirmation() {
         {paid ? (
           <>
             <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-ink/65">
-              Votre programme <strong className="font-semibold text-ink">{result.order?.program_name}</strong> est
-              disponible dès maintenant dans votre espace.
+              {isSession ? (
+                <>
+                  Votre séance{" "}
+                  <strong className="font-semibold text-ink">{result.order?.session_name}</strong>
+                  {result.order?.slot_date
+                    ? ` du ${formatSlotDate(result.order.slot_date)} à ${result.order.slot_time}`
+                    : ""}{" "}
+                  est réglée et confirmée.
+                </>
+              ) : (
+                <>
+                  Votre programme <strong className="font-semibold text-ink">{result.order?.program_name}</strong> est
+                  disponible dès maintenant dans votre espace.
+                </>
+              )}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -74,12 +89,21 @@ function PaymentConfirmation() {
               >
                 Voir mon espace
               </Link>
-              <Link
-                to="/programmes"
-                className="rounded-md border border-ink/20 px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.2em] text-ink transition-colors hover:border-pulse hover:text-pulse"
-              >
-                Tous les programmes
-              </Link>
+              {isSession ? (
+                <Link
+                  to="/reserver"
+                  className="rounded-md border border-ink/20 px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.2em] text-ink transition-colors hover:border-pulse hover:text-pulse"
+                >
+                  Réserver une autre séance
+                </Link>
+              ) : (
+                <Link
+                  to="/programmes"
+                  className="rounded-md border border-ink/20 px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.2em] text-ink transition-colors hover:border-pulse hover:text-pulse"
+                >
+                  Tous les programmes
+                </Link>
+              )}
             </div>
           </>
         ) : null}
@@ -87,7 +111,7 @@ function PaymentConfirmation() {
         {result.status === "pending" ? (
           <>
             <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-ink/65">
-              PayPal n’a pas encore confirmé le règlement. Votre programme apparaîtra dans votre espace dès réception de
+              PayPal n’a pas encore confirmé le règlement. Votre commande apparaîtra dans votre espace dès réception de
               la confirmation, sans nouvelle action de votre part.
             </p>
             <Link

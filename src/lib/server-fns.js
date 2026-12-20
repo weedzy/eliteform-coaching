@@ -84,6 +84,7 @@ export const createBooking = createServerFn({ method: "POST" })
       goal: data.goal || "",
       notes: data.notes || "",
       status: "confirmed",
+      payment_status: type.price > 0 ? "pending" : "free",
     });
 
     // Deux réservations simultanées sur le même créneau : la plus ancienne est conservée.
@@ -100,10 +101,27 @@ export const createBooking = createServerFn({ method: "POST" })
 export const getMyBookings = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
-    const res = await context
-      .getBase44()
-      .entities.Booking.filter({ created_by_id: context.user.id }, { sort: "-slot_date", limit: 100 });
-    return asArray(res);
+    const base44 = context.getBase44();
+    const bookings = asArray(
+      await base44.entities.Booking.filter({ created_by_id: context.user.id }, { sort: "-slot_date", limit: 100 }),
+    );
+
+    // Un règlement effectué après avoir quitté la page est régularisé ici.
+    const pendings = asArray(
+      await base44.asServiceRole.entities.PendingCheckout.filter(
+        { buyer_user_id: context.user.id, kind: "session" },
+        { sort: "-created_date", limit: 20 },
+      ),
+    );
+    const unpaid = new Set(bookings.filter((b) => b.payment_status !== "paid").map((b) => b.id));
+    for (const pending of pendings) {
+      if (!pending.booking_id || !unpaid.has(pending.booking_id)) continue;
+      const result = await finalizeCheckout(base44.asServiceRole, pending.checkout_id);
+      const index = result?.order ? bookings.findIndex((b) => b.id === result.order.id) : -1;
+      if (index >= 0) bookings[index] = result.order;
+    }
+
+    return bookings;
   });
 
 export const deleteMyAccount = createServerFn({ method: "POST" })
@@ -134,12 +152,37 @@ export const cancelBooking = createServerFn({ method: "POST" })
 
 const PROGRAM_CURRENCY = "eur";
 
+// Règle la séance une seule fois par paiement, uniquement quand PayPal a encaissé.
+async function finalizeSession(base44, pending, checkoutId) {
+  let booking = null;
+  try {
+    booking = await base44.entities.Booking.get(pending.booking_id);
+  } catch (error) {
+    if (error?.status !== 404) throw error;
+  }
+  if (!booking) return { status: "not_found", kind: "session" };
+  if (booking.payment_status === "paid") return { status: "paid", kind: "session", order: booking };
+
+  const { items } = await base44.payments.listPurchases({ checkout_id: checkoutId });
+  const purchase = items?.[0];
+  if (purchase?.status !== "paid") return { status: purchase?.status ?? "not_found", kind: "session" };
+
+  const updated = await base44.entities.Booking.update(booking.id, {
+    payment_status: "paid",
+    checkout_id: checkoutId,
+    payment_id: purchase.payment_id || "",
+  });
+
+  return { status: "paid", kind: "session", order: updated };
+}
+
 // Crée la commande une seule fois par paiement, uniquement quand PayPal a encaissé.
 async function finalizeCheckout(base44, checkoutId) {
   const pending = asArray(
     await base44.entities.PendingCheckout.filter({ checkout_id: checkoutId }, { limit: 1 }),
   )[0];
   if (!pending) return { status: "not_found" };
+  if (pending.kind === "session") return finalizeSession(base44, pending, checkoutId);
 
   const existing = asArray(
     await base44.entities.ProgramPurchase.filter({ checkout_id: checkoutId }, { limit: 1 }),
@@ -207,6 +250,44 @@ export const createProgramCheckout = createServerFn({ method: "POST" })
       checkout_id: checkoutId,
       program_id: program.id,
       program_name: program.name,
+      amount_cents: amount,
+      currency: PROGRAM_CURRENCY,
+      buyer_user_id: context.user.id,
+      buyer_email: context.user.email || "",
+    });
+
+    return checkout;
+  });
+
+export const createSessionCheckout = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ booking_id: z.string().min(1).max(64) }))
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44();
+    const booking = await base44.entities.Booking.get(data.booking_id);
+    if (booking.created_by_id !== context.user.id) throw new Error("Cette séance ne vous appartient pas.");
+    if (booking.status !== "confirmed") throw new Error("Cette séance est annulée.");
+    if (booking.payment_status === "paid") throw new Error("Cette séance est déjà réglée.");
+
+    const amount = Math.round(Number(booking.price) * 100);
+    if (!Number.isFinite(amount) || amount <= 0) throw new Error("Cette séance ne demande pas de paiement.");
+
+    const label = `${booking.session_name} — ${booking.slot_date} ${booking.slot_time}`;
+    const checkout = await base44.asServiceRole.payments.createCheckout({
+      items: [{ name: label, amount, quantity: 1 }],
+      currency: PROGRAM_CURRENCY,
+      success_path: "/paiement-confirme",
+      presentation: "embedded",
+    });
+
+    const checkoutId = checkout?.checkout_id || checkout?.id;
+    if (!checkoutId) throw new Error("Le paiement n’a pas pu être ouvert.");
+
+    await base44.asServiceRole.entities.PendingCheckout.create({
+      checkout_id: checkoutId,
+      kind: "session",
+      booking_id: booking.id,
+      program_name: label,
       amount_cents: amount,
       currency: PROGRAM_CURRENCY,
       buyer_user_id: context.user.id,

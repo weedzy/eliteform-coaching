@@ -48,6 +48,28 @@
     "notes": {
       "type": "string"
     },
+    "payment_status": {
+      "type": "string",
+      "enum": [
+        "free",
+        "pending",
+        "paid"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green"
+      ],
+      "default": "pending",
+      "description": "S\u00e9ance offerte, \u00e0 r\u00e9gler ou r\u00e9gl\u00e9e"
+    },
+    "checkout_id": {
+      "type": "string",
+      "description": "Paiement d'origine, une seule s\u00e9ance r\u00e9gl\u00e9e par paiement"
+    },
+    "payment_id": {
+      "type": "string"
+    },
     "status": {
       "type": "string",
       "enum": [
