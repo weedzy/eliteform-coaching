@@ -71,8 +71,8 @@ function ComptePage() {
 
   return (
     <section className="bg-paper">
-      <div className="shell py-12 md:py-20">
-        <TabRootHeader className="mb-8" />
+      <div className="shell py-8 md:py-12">
+        <TabRootHeader className="mb-6" />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.26em] text-steel">
             <span className="h-1.5 w-1.5 bg-pulse" />
@@ -86,14 +86,14 @@ function ComptePage() {
             Se déconnecter
           </button>
         </div>
-        <h1 className="mt-5 font-display text-[clamp(1.8rem,4.4vw,3.2rem)] uppercase leading-[0.95] text-ink">
+        <h1 className="mt-3 font-display text-[clamp(1.6rem,4vw,2.6rem)] uppercase leading-[0.96] text-ink">
           Vos séances<br />
           <span className="text-ink/40">et vos programmes</span>
         </h1>
 
-        {error ? <p className="mt-6 text-[13px] text-destructive">{error}</p> : null}
+        {error ? <p className="mt-4 text-[13px] text-destructive">{error}</p> : null}
 
-        <div className="mt-12 grid gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
+        <div className="mt-8 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
           <div>
             <h2 className="font-display text-lg uppercase text-ink">Séances à venir</h2>
             {upcoming.length === 0 ? (
@@ -234,7 +234,7 @@ function ComptePage() {
           </div>
         </div>
 
-        <div className="mt-16 border-t border-line pt-8">
+        <div className="mt-10 border-t border-line pt-6">
           <h2 className="font-display text-lg uppercase text-ink">Supprimer mon compte</h2>
           <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink/60">
             Cette action supprime définitivement votre compte, vos séances réservées et vos accès aux programmes

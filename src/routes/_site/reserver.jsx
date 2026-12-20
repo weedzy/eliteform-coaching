@@ -25,24 +25,23 @@ function ReserverPage() {
 
   return (
     <section className="bg-paper">
-      <div className="shell py-12 md:py-20">
-        <TabRootHeader className="mb-8" />
-        <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+      <div className="shell py-8 md:py-12">
+        <TabRootHeader className="mb-6" />
+        <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
           <div>
             <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.26em] text-steel">
               <span className="h-1.5 w-1.5 bg-pulse" />
               Réservation
             </div>
-            <h1 className="mt-5 font-display text-[clamp(1.9rem,4.6vw,3.4rem)] uppercase leading-[0.95] text-ink">
-              Trouvons<br />
-              <span className="text-ink/40">votre créneau</span>
+            <h1 className="mt-3 font-display text-[clamp(1.6rem,4vw,2.6rem)] uppercase leading-[0.96] text-ink">
+              Trouvons <span className="text-ink/40">votre créneau</span>
             </h1>
-            <p className="mt-5 max-w-md text-[16px] leading-relaxed text-ink/65">
+            <p className="mt-3 max-w-md text-[14px] leading-relaxed text-ink/65">
               Trois étapes, deux minutes. Le bilan découverte de 30 minutes est offert : on fait le point sur votre
               objectif, sans engagement.
             </p>
 
-            <dl className="mt-8 space-y-3 border-t border-line pt-6 font-mono text-[10px] uppercase tracking-[0.16em] text-steel">
+            <dl className="mt-5 space-y-2 border-t border-line pt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-steel">
               <div className="flex justify-between gap-4">
                 <dt>Studio</dt>
                 <dd className="text-right text-ink/70">Paris 11e</dd>

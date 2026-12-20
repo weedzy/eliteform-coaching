@@ -34,12 +34,14 @@ function HomePage() {
       <Hero />
 
       <section className="border-b border-line bg-mist">
-        <div className="shell flex flex-col items-center gap-4 py-12 text-center md:py-16">
-          <span className="kicker text-ink/40">La promesse</span>
-          <p className="font-display text-[clamp(1.5rem,4vw,2.75rem)] uppercase leading-[1.05] text-ink">
-            À votre rythme, vers vos objectifs.
-          </p>
-          <p className="max-w-xl text-[15px] leading-relaxed text-ink/60">
+        <div className="shell grid gap-4 py-8 md:grid-cols-[auto_1fr] md:items-baseline md:gap-10 md:py-9">
+          <div className="flex flex-col gap-1.5">
+            <span className="kicker text-ink/40">La promesse</span>
+            <p className="font-display text-[clamp(1.25rem,2.6vw,1.9rem)] uppercase leading-[1.05] text-ink">
+              À votre rythme, vers vos objectifs.
+            </p>
+          </div>
+          <p className="max-w-2xl text-[14px] leading-relaxed text-ink/60 md:border-l md:border-line md:pl-10">
             Aucun programme n’est écrit d’avance. On part de votre corps, de votre agenda et de votre vie — puis on
             avance, séance après séance, sans jamais forcer la machine.
           </p>

@@ -80,6 +80,12 @@
     background: hsl(var(--pulse));
     color: #fff;
   }
+
+  /* Focus clavier lisible et homogène sur tous les contrôles. */
+  :focus-visible {
+    outline: 2px solid hsl(var(--pulse));
+    outline-offset: 3px;
+  }
 }
 
 @layer components {
@@ -93,6 +99,20 @@
 
   .rule {
     @apply h-px w-full bg-line;
+  }
+
+  /* Rythme vertical unique des sections : compact sur mobile, aéré sur ordinateur. */
+  .section-pad {
+    @apply py-11 md:py-14;
+  }
+
+  .section-pad-sm {
+    @apply py-8 md:py-10;
+  }
+
+  /* Bouton de lien homogène (rendu et zone tactile identiques partout). */
+  .link-mono {
+    @apply font-mono text-[10px] uppercase tracking-[0.2em] text-ink/65 transition-colors hover:text-pulse;
   }
 }
 

@@ -4,8 +4,8 @@ import { BRAND } from "@/lib/site-data";
 export default function SiteFooter() {
   return (
     <footer className="border-t border-line bg-background text-ink">
-      <div className="shell py-14 md:py-20">
-        <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="shell py-10 md:py-12">
+        <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <div className="font-display text-3xl uppercase leading-none tracking-[-0.02em]">{BRAND.name}</div>
             <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-ink/55">
@@ -73,7 +73,7 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-3 border-t border-ink/15 pt-6 font-mono text-[10px] uppercase tracking-[0.2em] text-ink/35 md:flex-row md:items-center md:justify-between">
+        <div className="mt-8 flex flex-col gap-2 border-t border-ink/15 pt-5 font-mono text-[10px] uppercase tracking-[0.2em] text-ink/35 md:flex-row md:items-center md:justify-between">
           <span>© {new Date().getFullYear()} {BRAND.name} — Tous droits réservés</span>
           <span>Conçu comme un plan de charge</span>
         </div>
