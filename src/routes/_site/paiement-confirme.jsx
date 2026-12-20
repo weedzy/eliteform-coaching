@@ -44,6 +44,7 @@ function PaymentConfirmation() {
 
   const paid = result.status === "paid";
   const isSession = result.kind === "session";
+  const isCoaching = result.kind === "coaching";
 
   return (
     <section className="bg-paper">
@@ -74,6 +75,14 @@ function PaymentConfirmation() {
                     ? ` du ${formatSlotDate(result.order.slot_date)} à ${result.order.slot_time}`
                     : ""}{" "}
                   est réglée et confirmée.
+                </>
+              ) : isCoaching ? (
+                <>
+                  Votre{" "}
+                  <strong className="font-semibold text-ink">
+                    {result.order?.formula_name || result.order?.program_name}
+                  </strong>{" "}
+                  est active. Votre accompagnement apparaît dès maintenant dans votre espace, avec son suivi mensuel.
                 </>
               ) : (
                 <>

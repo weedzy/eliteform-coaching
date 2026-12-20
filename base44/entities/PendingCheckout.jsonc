@@ -10,11 +10,13 @@
       "type": "string",
       "enum": [
         "program",
-        "session"
+        "session",
+        "coaching"
       ],
       "enumColors": [
         "blue",
-        "purple"
+        "purple",
+        "green"
       ],
       "default": "program",
       "description": "Ce que ce paiement d\u00e9bloque"
@@ -25,6 +27,10 @@
     "booking_id": {
       "type": "string",
       "description": "S\u00e9ance concern\u00e9e pour un paiement de s\u00e9ance"
+    },
+    "formula_id": {
+      "type": "string",
+      "description": "Formule concern\u00e9e pour un abonnement de coaching"
     },
     "program_name": {
       "type": "string",

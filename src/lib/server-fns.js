@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { SESSION_TYPES } from "@/lib/site-data";
 import { HORIZON_DAYS, isoDate, isSlotDay, slotTimesFor } from "@/lib/booking-slots";
+import { findCoachingFormula } from "@/lib/coaching-formulas";
 
 const asArray = (res) => (Array.isArray(res) ? res : res?.items ?? []);
 
@@ -130,8 +131,19 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
     const base44 = context.getBase44().asServiceRole;
     const userId = context.user.id;
 
+    // Un abonnement encore actif chez PayPal doit être arrêté, sinon il continue d'être prélevé.
+    const plans = asArray(
+      await base44.entities.CoachingSubscription.filter({ buyer_user_id: userId }, { limit: 20 }),
+    );
+    for (const plan of plans) {
+      if (plan.subscription_id && plan.subscription_status !== "canceled") {
+        await base44.payments.cancelSubscription(plan.subscription_id);
+      }
+    }
+
     await base44.entities.Booking.deleteMany({ created_by_id: userId });
     await base44.entities.ProgramPurchase.deleteMany({ buyer_user_id: userId });
+    await base44.entities.CoachingSubscription.deleteMany({ buyer_user_id: userId });
     await base44.entities.PendingCheckout.deleteMany({ buyer_user_id: userId });
     await base44.entities.User.delete(userId);
 
@@ -176,6 +188,48 @@ async function finalizeSession(base44, pending, checkoutId) {
   return { status: "paid", kind: "session", order: updated };
 }
 
+// Abonnement : l'accès suit paid_until renvoyé par PayPal, jamais un calcul maison.
+async function finalizeCoaching(base44, pending, checkoutId) {
+  let record = asArray(
+    await base44.entities.CoachingSubscription.filter({ checkout_id: checkoutId }, { limit: 1 }),
+  )[0];
+
+  const { items } = await base44.payments.listPurchases({ checkout_id: checkoutId });
+  const purchase = items?.[0];
+
+  if (!record) {
+    if (purchase?.status !== "paid") return { status: purchase?.status ?? "not_found", kind: "coaching" };
+    record = await base44.entities.CoachingSubscription.create({
+      formula_id: pending.formula_id,
+      formula_name: pending.program_name,
+      amount: pending.amount_cents / 100,
+      currency: pending.currency || PROGRAM_CURRENCY,
+      checkout_id: checkoutId,
+      subscription_id: purchase.subscription_id || "",
+      subscription_status: purchase.subscription_status || "active",
+      paid_until: purchase.paid_until || "",
+      buyer_user_id: pending.buyer_user_id,
+      buyer_email: pending.buyer_email || "",
+    });
+  }
+
+  const patch = {};
+  if (purchase?.subscription_id && purchase.subscription_id !== record.subscription_id) {
+    patch.subscription_id = purchase.subscription_id;
+  }
+  if (purchase?.subscription_status && purchase.subscription_status !== record.subscription_status) {
+    patch.subscription_status = purchase.subscription_status;
+  }
+  if (purchase?.paid_until && purchase.paid_until !== record.paid_until) {
+    patch.paid_until = purchase.paid_until;
+  }
+  if (Object.keys(patch).length) {
+    record = await base44.entities.CoachingSubscription.update(record.id, patch);
+  }
+
+  return { status: "paid", kind: "coaching", order: record };
+}
+
 // Crée la commande une seule fois par paiement, uniquement quand PayPal a encaissé.
 async function finalizeCheckout(base44, checkoutId) {
   const pending = asArray(
@@ -183,6 +237,7 @@ async function finalizeCheckout(base44, checkoutId) {
   )[0];
   if (!pending) return { status: "not_found" };
   if (pending.kind === "session") return finalizeSession(base44, pending, checkoutId);
+  if (pending.kind === "coaching") return finalizeCoaching(base44, pending, checkoutId);
 
   const existing = asArray(
     await base44.entities.ProgramPurchase.filter({ checkout_id: checkoutId }, { limit: 1 }),
@@ -297,6 +352,115 @@ export const createSessionCheckout = createServerFn({ method: "POST" })
     return checkout;
   });
 
+// Formule de coaching : abonnement mensuel, montant figé depuis le catalogue serveur.
+export const createCoachingCheckout = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ formula_id: z.string().min(1).max(64) }))
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44();
+    const formula = findCoachingFormula(data.formula_id);
+    if (!formula) throw new Error("Cette formule n’est pas disponible.");
+
+    const existing = asArray(
+      await base44.asServiceRole.entities.CoachingSubscription.filter(
+        {
+          buyer_user_id: context.user.id,
+          formula_id: formula.id,
+          subscription_status: { $in: ["active", "paused"] },
+        },
+        { limit: 1 },
+      ),
+    )[0];
+    if (existing) throw new Error("Vous êtes déjà abonné à cette formule.");
+
+    const checkout = await base44.asServiceRole.payments.createCheckout({
+      items: [
+        {
+          name: formula.name,
+          amount: formula.price_cents,
+          quantity: 1,
+          recurring: { frequency: "month" },
+        },
+      ],
+      currency: PROGRAM_CURRENCY,
+      success_path: "/paiement-confirme",
+      presentation: "embedded",
+    });
+
+    const checkoutId = checkout?.checkout_id || checkout?.id;
+    if (!checkoutId) throw new Error("Le paiement n’a pas pu être ouvert.");
+
+    await base44.asServiceRole.entities.PendingCheckout.create({
+      checkout_id: checkoutId,
+      kind: "coaching",
+      formula_id: formula.id,
+      program_name: formula.name,
+      amount_cents: formula.price_cents,
+      currency: PROGRAM_CURRENCY,
+      buyer_user_id: context.user.id,
+      buyer_email: context.user.email || "",
+    });
+
+    return checkout;
+  });
+
+// Renouvellements et changements faits chez PayPal : rafraîchis à chaque visite de l'espace.
+export const getMyCoaching = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44();
+    const rows = asArray(
+      await base44.entities.CoachingSubscription.filter(
+        { buyer_user_id: context.user.id },
+        { sort: "-created_date", limit: 10 },
+      ),
+    );
+
+    const plans = [];
+    for (const row of rows) {
+      let current = row;
+      if (row.subscription_id) {
+        try {
+          const { items } = await base44.asServiceRole.payments.listPurchases({
+            subscription_id: row.subscription_id,
+          });
+          const subscription = items?.[0];
+          const patch = {};
+          if (subscription?.subscription_status && subscription.subscription_status !== row.subscription_status) {
+            patch.subscription_status = subscription.subscription_status;
+          }
+          if (subscription?.paid_until && subscription.paid_until !== row.paid_until) {
+            patch.paid_until = subscription.paid_until;
+          }
+          if (Object.keys(patch).length) {
+            current = await base44.asServiceRole.entities.CoachingSubscription.update(row.id, patch);
+          }
+        } catch {
+          // PayPal injoignable : on garde l'état enregistré.
+        }
+      }
+      plans.push(current);
+    }
+
+    return plans;
+  });
+
+export const cancelMyCoaching = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ id: z.string().min(1).max(64) }))
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44();
+    const plan = await base44.entities.CoachingSubscription.get(data.id);
+    if (plan.buyer_user_id !== context.user.id) throw new Error("Cet abonnement ne vous appartient pas.");
+    if (!plan.subscription_id) throw new Error("Abonnement introuvable chez PayPal.");
+
+    await base44.asServiceRole.payments.cancelSubscription(plan.subscription_id);
+
+    return await base44.asServiceRole.entities.CoachingSubscription.update(plan.id, {
+      subscription_status: "canceled",
+    });
+  });
+
 export const finalizePurchase = createServerFn({ method: "POST" })
   .validator(z.object({ checkout_id: z.string().min(1).max(120) }))
   .handler(async ({ data, context }) =>
@@ -317,7 +481,7 @@ export const getMyPurchases = createServerFn({ method: "GET" })
     // Un paiement réglé après avoir quitté le site est régularisé ici.
     const pendings = asArray(
       await base44.asServiceRole.entities.PendingCheckout.filter(
-        { buyer_user_id: context.user.id },
+        { buyer_user_id: context.user.id, kind: "program" },
         { sort: "-created_date", limit: 20 },
       ),
     );

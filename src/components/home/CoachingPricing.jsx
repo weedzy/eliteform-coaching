@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { PricingCard } from "@/components/home/PricingCard";
+import FormulaCheckout from "@/components/home/FormulaCheckout";
+import { COACHING_FORMULAS, formatEuros } from "@/lib/coaching-formulas";
 
 const BASE_GROUPS = [
   {
@@ -52,13 +55,6 @@ const STEPS = [
   ["Progression", "Ton programme évolue selon tes résultats."],
 ];
 
-const FORMULAS = [
-  ["Essentiel", "Programme personnalisé + suivi", "150 €/mois"],
-  ["Équilibre", "Programme + suivi + nutrition", "200 €/mois"],
-  ["Complet", "Programme + suivi + nutrition + 1 coaching individuel", "250 €/mois"],
-  ["Renforcé", "Programme + suivi + nutrition + 2 coachings individuels", "300 €/mois"],
-];
-
 function Kicker({ children }) {
   return (
     <div className="font-heading text-[11px] font-bold uppercase tracking-[0.3em] text-pulse">{children}</div>
@@ -74,6 +70,8 @@ function Title({ children }) {
 }
 
 export default function CoachingPricing() {
+  const [selected, setSelected] = useState(null);
+
   return (
     <section id="offres" className="border-b border-pulse bg-background text-ink">
       <div className="shell py-20 md:py-28">
@@ -145,17 +143,27 @@ export default function CoachingPricing() {
             <span className="text-right">Total</span>
           </div>
           <div className="space-y-2">
-            {FORMULAS.map(([name, composition, total]) => (
-              <div
-                key={name}
-                className="grid gap-1 rounded-lg border-l-4 border-pulse bg-card px-5 py-4 sm:grid-cols-[180px_1fr_auto] sm:items-center sm:gap-6"
+            {COACHING_FORMULAS.map((formula) => (
+              <button
+                key={formula.id}
+                type="button"
+                onClick={() => setSelected(formula)}
+                className="grid w-full gap-1 rounded-lg border-l-4 border-pulse bg-card px-5 py-4 text-left transition-colors hover:bg-mist sm:grid-cols-[180px_1fr_auto] sm:items-center sm:gap-6"
               >
-                <div className="font-heading text-base font-bold uppercase tracking-[0.08em] text-ink">{name}</div>
-                <div className="text-sm text-steel">{composition}</div>
-                <div className="font-heading text-lg font-bold text-pulse sm:text-right">{total}</div>
-              </div>
+                <div className="font-heading text-base font-bold uppercase tracking-[0.08em] text-ink">
+                  {formula.name.replace("Formule ", "")}
+                </div>
+                <div className="text-sm text-steel">{formula.composition}</div>
+                <div className="font-heading text-lg font-bold text-pulse sm:text-right">
+                  {formatEuros(formula.price_cents)}
+                  <span className="text-sm font-normal text-steel"> /mois</span>
+                </div>
+              </button>
             ))}
           </div>
+          <p className="mt-3 font-heading text-[10px] font-bold uppercase tracking-[0.2em] text-steel">
+            Clique sur une formule pour régler par carte bancaire ou PayPal
+          </p>
         </div>
 
         <div className="mt-14 max-w-2xl">
@@ -186,6 +194,7 @@ export default function CoachingPricing() {
           </Link>
         </div>
       </div>
+      <FormulaCheckout formula={selected} onClose={() => setSelected(null)} />
     </section>
   );
 }

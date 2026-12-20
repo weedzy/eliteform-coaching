@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { cancelBooking, deleteMyAccount, getMyBookings, getMyPurchases } from "@/lib/server-fns";
+import { cancelBooking, deleteMyAccount, getMyBookings, getMyCoaching, getMyPurchases } from "@/lib/server-fns";
+import CoachingPlan from "@/components/account/CoachingPlan";
 import { formatSlotDate } from "@/lib/booking-slots";
 import { useAuth } from "@/lib/AuthContext";
 import SessionPayment from "@/components/booking/SessionPayment";
@@ -20,14 +21,14 @@ import {
 export const Route = createFileRoute("/_authed/compte")({
   head: () => ({ meta: [{ title: "Mon espace — ÉLAN" }] }),
   loader: async () => {
-    const [bookings, purchases] = await Promise.all([getMyBookings(), getMyPurchases()]);
-    return { bookings, purchases };
+    const [bookings, purchases, plans] = await Promise.all([getMyBookings(), getMyPurchases(), getMyCoaching()]);
+    return { bookings, purchases, plans };
   },
   component: ComptePage,
 });
 
 function ComptePage() {
-  const { bookings, purchases } = Route.useLoaderData();
+  const { bookings, purchases, plans } = Route.useLoaderData();
   const router = useRouter();
   const { logout } = useAuth();
   const [items, setItems] = useState(bookings);
@@ -174,6 +175,17 @@ function ComptePage() {
           </div>
 
           <div>
+            {plans.length > 0 ? (
+              <div className="mb-12">
+                <h2 className="font-display text-lg uppercase text-ink">Mon accompagnement</h2>
+                <ul className="mt-4 space-y-3">
+                  {plans.map((plan) => (
+                    <CoachingPlan key={plan.id} plan={plan} />
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
             <h2 className="font-display text-lg uppercase text-ink">Mes programmes</h2>
             {purchases.length === 0 ? (
               <div className="mt-4 rounded-md border border-line bg-card p-6">
@@ -217,7 +229,7 @@ function ComptePage() {
           <h2 className="font-display text-lg uppercase text-ink">Supprimer mon compte</h2>
           <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink/60">
             Cette action supprime définitivement votre compte, vos séances réservées et vos accès aux programmes
-            achetés. Aucune de ces données ne pourra être récupérée ensuite.
+            achetés, et résilie votre accompagnement mensuel. Aucune de ces données ne pourra être récupérée ensuite.
           </p>
           {deleteError ? <p className="mt-3 text-[13px] text-destructive">{deleteError}</p> : null}
           <AlertDialog>
@@ -233,8 +245,8 @@ function ComptePage() {
               <AlertDialogHeader>
                 <AlertDialogTitle>Supprimer définitivement votre compte ?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Vos séances, vos accès aux programmes et votre espace membre seront supprimés. Cette action est
-                  irréversible.
+                  Vos séances, vos accès aux programmes, votre accompagnement mensuel et votre espace membre seront
+                  supprimés. Cette action est irréversible.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
