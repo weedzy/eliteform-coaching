@@ -15,6 +15,7 @@ import {
   periodEnd,
 } from "@/lib/stripe.server";
 import { finalizeCheckout } from "@/lib/fulfillment.server";
+import { chatWithAssistant } from "@/lib/mammouth.server";
 
 const asArray = (res) => (Array.isArray(res) ? res : res?.items ?? []);
 
@@ -454,4 +455,45 @@ export const sendContactMessage = createServerFn({ method: "POST" })
       status: "new",
     });
     return { ok: true };
+  });
+
+// Assistant du site : répond aux visiteurs avec les informations réelles d'ÉLAN.
+const ASSISTANT_SYSTEM = `Tu es l’assistant du site ÉLAN, coaching sportif à Paris et à distance.
+Tu réponds toujours en français, avec le vouvoiement, sur un ton chaleureux, direct et sobre.
+
+Informations exactes du site (ne jamais inventer d’autres prix ni d’autres offres) :
+- Studio : 24 rue de la Folie-Méricourt, Paris 11e. Horaires : lundi–vendredi 07h00–20h00, samedi 08h00–13h00, dimanche fermé. Contact : bonjour@elan-coaching.fr et le formulaire de contact du site.
+- Séances à l’unité : Bilan découverte offert, 30 min, en visio ou au studio. Séance individuelle 65 €, 60 min au studio. Séance à distance 55 €, 45 min en visio.
+- Formules : Suivi mensuel 190 € par mois (4 séances de 60 min, programme réécrit chaque mois, messagerie directe). Pack 10 séances 590 €, valable 6 mois.
+- Programmes à télécharger : Force Fondamentale 89 € (12 semaines, 4 séances par semaine), Seuil & Endurance 69 € (8 semaines, 3 séances par semaine), Longévité & Mobilité 79 € (10 semaines, 3 séances par semaine).
+- Réservation et paiement en ligne par carte bancaire sur la page Réserver ; un programme acheté apparaît immédiatement dans l’espace personnel. Une séance réservée peut être annulée jusqu’à 24 heures avant le créneau.
+- Méthode : bilan biométrique, plan de charge écrit, exécution encadrée, recalibrage toutes les 4 semaines.
+
+Règles :
+- Réponds en 3 à 5 phrases maximum, sans listes à puces interminables.
+- Ne donne jamais de diagnostic médical ni de conseil en cas de douleur ou de blessure : invite à consulter un professionnel de santé.
+- Ne promets aucun résultat chiffré et ne demande jamais de données bancaires ni d’informations de santé détaillées.
+- Si la question sort du cadre du coaching ÉLAN, dis-le brièvement et propose le formulaire de contact.
+- Termine, quand c’est pertinent, par une invitation concrète : réserver un bilan offert ou consulter les programmes.`;
+
+export const askAssistant = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      messages: z
+        .array(
+          z.object({
+            role: z.enum(["user", "assistant"]),
+            content: z.string().min(1).max(1500),
+          }),
+        )
+        .min(1)
+        .max(12),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const answer = await chatWithAssistant([
+      { role: "system", content: ASSISTANT_SYSTEM },
+      ...data.messages,
+    ]);
+    return { answer };
   });
