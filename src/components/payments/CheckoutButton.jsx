@@ -5,7 +5,7 @@ import EmbeddedCheckout from "@/components/payments/EmbeddedCheckout";
 
 // Ouvre le formulaire de paiement intégré : la commande est créée côté serveur,
 // puis Stripe affiche le formulaire directement dans la page.
-export default function CheckoutButton({ label, onCreate }) {
+export default function CheckoutButton({ label, onCreate, value, currency = "eur" }) {
   const getKey = useServerFn(getStripePublishableKey);
   const [phase, setPhase] = useState("idle");
   const [clientSecret, setClientSecret] = useState("");
@@ -22,6 +22,15 @@ export default function CheckoutButton({ label, onCreate }) {
       setClientSecret(checkout.client_secret);
       setPublishableKey(key);
       setPhase("form");
+      if (typeof window !== "undefined" && window.gtag) {
+        const params = {
+          send_to: "AW-18645981728/rYpmCMDGwdAdEKC0jLtF",
+          currency: String(currency).toUpperCase(),
+        };
+        const amount = Number(value);
+        if (Number.isFinite(amount) && amount > 0) params.value = amount;
+        window.gtag("event", "conversion", params);
+      }
     } catch (err) {
       setError(err?.message || "Le paiement n’a pas abouti. Réessayez.");
       setPhase("idle");

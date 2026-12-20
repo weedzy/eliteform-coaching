@@ -3,10 +3,44 @@ import { DefaultCatchBoundary } from "@/components/DefaultCatchBoundary";
 import { NotFound } from "@/components/NotFound";
 import { Toaster } from "@/components/ui/sonner";
 import NativeAppClass from "@/components/site/NativeAppClass";
+import GoogleAdsSignup from "@/components/site/GoogleAdsSignup";
 import ThemeInitializer from "@/components/site/ThemeInitializer";
 import { AuthProvider } from "@/lib/AuthContext";
 import { Base44Scripts } from "base44:document";
 import appCss from "@/index.css?url";
+
+// Google Ads : bootstrap gtag au niveau module, avant tout rendu, pour qu'une
+// conversion déclenchée au montage (retour de paiement) ne soit jamais perdue.
+if (typeof document !== 'undefined' && !window.__gads_loaded) {
+  window.__gads_loaded = true;
+  window.dataLayer = window.dataLayer || [];
+  const inIframe = (() => { try { return window.self !== window.top; } catch { return true; } })();
+  window.gtag = function gtag() {
+    window.dataLayer.push(arguments);
+    if (inIframe) {
+      try {
+        const args = Array.prototype.slice.call(arguments);
+        const cmd = args[0];
+        window.parent.postMessage({
+          type: 'base44_gtag_event',
+          event: {
+            source: 'gtag',
+            timestamp: new Date().toLocaleTimeString(),
+            command: cmd,
+            params: args.slice(1),
+            type: cmd === 'event' ? (args[1] || 'event') : cmd,
+          },
+        }, '*');
+      } catch (_e) { /* relay must not break gtag */ }
+    }
+  };
+  const s = document.createElement('script');
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=AW-18645981728';
+  s.async = true;
+  document.head.appendChild(s);
+  window.gtag('js', new Date());
+  window.gtag('config', 'AW-18645981728', { send_page_view: false });
+}
 
 export const Route = createRootRoute({
   // Per-page <title>/meta come from each route's head(); this is the shared base.
@@ -39,6 +73,7 @@ function RootComponent() {
       <Outlet />
       <NativeAppClass />
       <ThemeInitializer />
+      <GoogleAdsSignup />
       <Toaster />
     </AuthProvider>
   );

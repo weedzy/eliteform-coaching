@@ -76,6 +76,9 @@ export default function BookingWizard({ initialType }) {
           notes: form.notes || undefined,
         },
       });
+      if (typeof window !== "undefined" && window.gtag) {
+        window.gtag("event", "conversion", { send_to: "AW-18645981728/sa85CIbFwdAdEKC0jLtF" });
+      }
       setConfirmed(booking);
     } catch (err) {
       setError(err?.message || "La réservation n’a pas abouti. Réessayez.");

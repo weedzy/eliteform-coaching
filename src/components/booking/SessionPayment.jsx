@@ -9,6 +9,7 @@ export default function SessionPayment({ booking }) {
     <div>
       <CheckoutButton
         label={`Payer ${booking.price} € par carte bancaire`}
+        value={booking.price}
         onCreate={() => createCheckoutFn({ data: { booking_id: booking.id } })}
       />
       <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-steel">

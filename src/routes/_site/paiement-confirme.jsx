@@ -13,6 +13,25 @@ export const Route = createFileRoute("/_site/paiement-confirme")({
   component: PaymentConfirmation,
 });
 
+// Achat confirmé côté serveur : on compte la conversion une seule fois par commande,
+// Google dédupliquant sur `transaction_id`.
+function trackPurchase(result) {
+  if (typeof window === "undefined" || !window.gtag) return;
+  if (result?.status !== "paid") return;
+  const order = result.order || {};
+  const isCoaching = result.kind === "coaching";
+  const params = {
+    send_to: isCoaching
+      ? "AW-18645981728/dsOgCLT1vtAdEKC0jLtF"
+      : "AW-18645981728/KrqNCI31vtAdEKC0jLtF",
+    currency: String(order.currency || "eur").toUpperCase(),
+  };
+  const value = Number(result.kind === "session" ? order.price : order.amount);
+  if (Number.isFinite(value) && value > 0) params.value = value;
+  if (order.id) params.transaction_id = order.id;
+  window.gtag("event", "conversion", params);
+}
+
 const TITLES = {
   loading: "Vérification du paiement",
   paid: "Paiement confirmé",
@@ -35,7 +54,9 @@ function PaymentConfirmation() {
     let alive = true;
     finalizePurchase({ data: { checkout_id: checkoutId } })
       .then((response) => {
-        if (alive) setResult(response ?? { status: "error" });
+        if (!alive) return;
+        setResult(response ?? { status: "error" });
+        trackPurchase(response);
       })
       .catch(() => {
         if (alive) setResult({ status: "error" });

@@ -27,6 +27,9 @@ export default function Contact() {
           message: form.message,
         },
       });
+      if (typeof window !== "undefined" && window.gtag) {
+        window.gtag("event", "conversion", { send_to: "AW-18645981728/8rczCJX3vtAdEKC0jLtF" });
+      }
       setState("sent");
       setForm(EMPTY);
     } catch (err) {

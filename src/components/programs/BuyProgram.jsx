@@ -73,6 +73,7 @@ export default function BuyProgram({ program }) {
     <div className="mt-6">
       <CheckoutButton
         label={`Payer ${program.price} € par carte bancaire`}
+        value={program.price}
         onCreate={() => createCheckoutFn({ data: { program_id: program.id } })}
       />
       <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-steel">
