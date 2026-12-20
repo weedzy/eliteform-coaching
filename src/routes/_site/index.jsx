@@ -5,6 +5,7 @@ import Audience from "@/components/home/Audience";
 import Method from "@/components/home/Method";
 import Proof from "@/components/home/Proof";
 import Coach from "@/components/home/Coach";
+import Gallery from "@/components/home/Gallery";
 import CoachingPricing from "@/components/home/CoachingPricing";
 import ProgramsTeaser from "@/components/home/ProgramsTeaser";
 import Faq from "@/components/home/Faq";
@@ -55,6 +56,7 @@ function HomePage() {
       <Method />
       <Proof />
       <Coach />
+      <Gallery />
       <Faq />
       <Contact />
     </>
