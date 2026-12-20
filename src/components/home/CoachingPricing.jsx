@@ -1,0 +1,177 @@
+import { Link } from "@tanstack/react-router";
+import { PricingCard } from "@/components/home/PricingCard";
+
+const BASE_GROUPS = [
+  {
+    label: "La programmation",
+    items: [
+      "Programme adapté à tes objectifs",
+      "Adapté à ton niveau et ton matériel",
+      "Organisation de ta progression",
+      "Évolution du programme selon tes besoins",
+      "Un plan structuré pour savoir quoi faire",
+    ],
+  },
+  {
+    label: "Le suivi inclus",
+    items: [
+      "Points de suivi réguliers",
+      "Analyse de ta progression",
+      "Ajustements selon tes résultats",
+      "Accompagnement et motivation",
+    ],
+  },
+];
+
+const NUTRITION = [
+  {
+    items: [
+      "Travail sur tes habitudes alimentaires",
+      "Objectifs et repères personnalisés",
+      "Suivi de ton évolution",
+      "Ajustements en fonction de tes résultats",
+    ],
+  },
+];
+
+const INDIVIDUEL = [
+  {
+    items: [
+      "Accompagnement individuel",
+      "Travail sur tes besoins spécifiques",
+      "Corrections techniques",
+      "Bilan et ajustements personnalisés",
+    ],
+  },
+];
+
+const STEPS = [
+  ["Bilan initial", "On fait le point sur ta situation, tes objectifs et ton matériel."],
+  ["Programme + suivi", "Tu reçois un plan structuré et un suivi régulier de ta progression."],
+  ["Options à ta carte", "Tu ajoutes uniquement la nutrition ou le coaching dont tu as besoin."],
+  ["Progression", "Ton programme évolue selon tes résultats."],
+];
+
+const FORMULAS = [
+  ["Essentiel", "Programme personnalisé + suivi", "150 €/mois"],
+  ["Équilibre", "Programme + suivi + nutrition", "200 €/mois"],
+  ["Complet", "Programme + suivi + nutrition + 1 coaching individuel", "250 €/mois"],
+  ["Renforcé", "Programme + suivi + nutrition + 2 coachings individuels", "300 €/mois"],
+];
+
+function Kicker({ children }) {
+  return (
+    <div className="font-heading text-[11px] font-bold uppercase tracking-[0.3em] text-red-600">{children}</div>
+  );
+}
+
+function Title({ children }) {
+  return (
+    <h2 className="mt-3 font-heading text-[clamp(1.75rem,4vw,3rem)] font-bold uppercase leading-[1.05] text-white">
+      {children}
+    </h2>
+  );
+}
+
+export default function CoachingPricing() {
+  return (
+    <section id="offres" className="border-b border-red-600 bg-neutral-950 text-white">
+      <div className="shell py-20 md:py-28">
+        <Kicker>Coaching en ligne · Tarifs</Kicker>
+        <Title>
+          Ton coaching <span className="text-red-600">sur mesure</span>
+        </Title>
+        <div className="mt-5 h-1 w-20 bg-red-600" />
+        <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-neutral-300">
+          Un accompagnement construit selon tes objectifs, tes besoins et le niveau de suivi que tu souhaites. Tu ne paies
+          pas pour des services dont tu n’as pas besoin.
+        </p>
+        <div className="mt-8 flex flex-wrap items-end gap-x-3 gap-y-1">
+          <span className="font-heading text-[11px] font-bold uppercase tracking-[0.3em] text-neutral-400">À partir de</span>
+          <span className="font-heading text-5xl font-bold leading-none text-red-600 md:text-6xl">150 €</span>
+          <span className="font-heading text-lg font-bold uppercase text-white">/ mois</span>
+        </div>
+
+        <div className="mt-14">
+          <Kicker>01 — La base</Kicker>
+          <h3 className="mt-2 mb-6 font-heading text-2xl font-bold uppercase text-white">Le socle de ton accompagnement</h3>
+          <PricingCard
+            title="Programme personnalisé + suivi"
+            price="150 €"
+            unit="/ mois"
+            groups={BASE_GROUPS}
+            note="Idéal si tu veux un plan sur mesure et un coach qui suit ta progression de près."
+          />
+        </div>
+
+        <div className="mt-14">
+          <Kicker>Ton parcours</Kicker>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map(([name, text], index) => (
+              <div key={name} className="rounded-lg bg-neutral-900 p-5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-red-600 font-heading text-sm font-bold text-white">
+                  {index + 1}
+                </div>
+                <div className="mt-4 font-heading text-base font-bold text-white">{name}</div>
+                <p className="mt-1 text-sm leading-relaxed text-neutral-400">{text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-14">
+          <Kicker>02 — Les options</Kicker>
+          <h3 className="mt-2 mb-6 font-heading text-2xl font-bold uppercase text-white">Ajoute les options dont tu as besoin</h3>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <PricingCard title="Suivi nutritionnel" price="+50 €" unit="/ mois" groups={NUTRITION} />
+            <PricingCard title="Coaching individuel" price="+50 €" unit="/ séance" groups={INDIVIDUEL} />
+          </div>
+          <div className="mt-4 rounded-lg border border-red-600 p-5">
+            <div className="font-heading text-[11px] font-bold uppercase tracking-[0.3em] text-red-600">
+              Déjà inclus dans ton socle à 150 €
+            </div>
+            <p className="mt-2 text-[15px] text-white">
+              Ton programme personnalisé et ton suivi régulier : points de suivi, analyse et ajustements.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-14">
+          <Kicker>03 — Les formules</Kicker>
+          <h3 className="mt-2 mb-6 font-heading text-2xl font-bold uppercase text-white">Exemples d’accompagnement</h3>
+          <div className="space-y-3">
+            {FORMULAS.map(([name, composition, total]) => (
+              <div
+                key={name}
+                className="flex flex-col gap-1 rounded-lg border-l-4 border-red-600 bg-neutral-900 px-5 py-4 sm:flex-row sm:items-center sm:gap-6"
+              >
+                <div className="font-heading text-base font-bold uppercase tracking-[0.08em] text-white sm:w-40">{name}</div>
+                <div className="flex-1 text-sm text-neutral-400">{composition}</div>
+                <div className="font-heading text-lg font-bold text-red-600 sm:text-right">{total}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-14 max-w-2xl">
+          <p className="font-heading text-[clamp(1.4rem,3vw,2rem)] font-bold uppercase leading-tight text-white">
+            Ton objectif. Tes besoins.
+            <br />
+            <span className="text-red-600">Ton accompagnement.</span>
+          </p>
+          <p className="mt-4 text-[15px] leading-relaxed text-neutral-400">
+            Chaque accompagnement est construit à partir de ton bilan initial afin de déterminer le niveau de
+            programmation et de suivi le plus adapté à ta situation.
+          </p>
+          <Link
+            to="/reserver"
+            search={{ type: "bilan" }}
+            className="mt-8 inline-flex items-center justify-center rounded-md bg-red-600 px-6 py-4 font-heading text-xs font-bold uppercase tracking-[0.2em] text-white transition-colors hover:bg-red-500"
+          >
+            Réserver mon bilan initial
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
