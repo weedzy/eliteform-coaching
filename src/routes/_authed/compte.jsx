@@ -136,18 +136,16 @@ function ComptePage() {
                           purchase.status === "paid" ? "bg-ink text-paper" : "bg-mist text-ink/70"
                         }`}
                       >
-                        {purchase.status === "paid" ? "Actif" : "En attente de paiement"}
+                        {purchase.status === "paid"
+                          ? "Actif"
+                          : purchase.status === "cancelled"
+                            ? "Annulé"
+                            : "En attente"}
                       </span>
                     </div>
                     <div className="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-steel">
                       {purchase.amount} €
                     </div>
-                    {purchase.status !== "paid" ? (
-                      <p className="mt-3 text-[13px] leading-relaxed text-ink/55">
-                        Le paiement en ligne est en cours d’activation. Vous recevrez le lien de paiement par email dès
-                        qu’il sera disponible.
-                      </p>
-                    ) : null}
                   </li>
                 ))}
               </ul>

@@ -1,0 +1,125 @@
+import { useEffect, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { finalizePurchase } from "@/lib/server-fns";
+
+export const Route = createFileRoute("/_site/paiement-confirme")({
+  validateSearch: (search) => ({
+    checkout_id: typeof search?.checkout_id === "string" ? search.checkout_id : undefined,
+  }),
+  head: () => ({ meta: [{ title: "Paiement — ÉLAN" }] }),
+  component: PaymentConfirmation,
+});
+
+const TITLES = {
+  loading: "Vérification du paiement",
+  paid: "Paiement confirmé",
+  pending: "Paiement en cours",
+  not_found: "Paiement non finalisé",
+  error: "Paiement non finalisé",
+};
+
+function PaymentConfirmation() {
+  const { checkout_id } = Route.useSearch();
+  const [result, setResult] = useState({ status: "loading" });
+
+  useEffect(() => {
+    if (!checkout_id) {
+      setResult({ status: "not_found" });
+      return;
+    }
+    let alive = true;
+    finalizePurchase({ data: { checkout_id } })
+      .then((response) => {
+        if (alive) setResult(response ?? { status: "error" });
+      })
+      .catch(() => {
+        if (alive) setResult({ status: "error" });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [checkout_id]);
+
+  const paid = result.status === "paid";
+
+  return (
+    <section className="bg-paper">
+      <div className="shell max-w-3xl py-16 md:py-24">
+        <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.26em] text-steel">
+          <span className="h-1.5 w-1.5 bg-pulse" />
+          Commande
+        </div>
+        <h1 className="mt-5 font-display text-[clamp(1.8rem,4.4vw,3rem)] uppercase leading-[0.95] text-ink">
+          {TITLES[result.status] ?? TITLES.error}
+        </h1>
+
+        {result.status === "loading" ? (
+          <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-ink/60">
+            Nous vérifions votre règlement auprès de PayPal.
+          </p>
+        ) : null}
+
+        {paid ? (
+          <>
+            <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-ink/65">
+              Votre programme <strong className="font-semibold text-ink">{result.order?.program_name}</strong> est
+              disponible dès maintenant dans votre espace.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                to="/compte"
+                className="rounded-md bg-ink px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse"
+              >
+                Voir mon espace
+              </Link>
+              <Link
+                to="/programmes"
+                className="rounded-md border border-ink/20 px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.2em] text-ink transition-colors hover:border-pulse hover:text-pulse"
+              >
+                Tous les programmes
+              </Link>
+            </div>
+          </>
+        ) : null}
+
+        {result.status === "pending" ? (
+          <>
+            <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-ink/65">
+              PayPal n’a pas encore confirmé le règlement. Votre programme apparaîtra dans votre espace dès réception de
+              la confirmation, sans nouvelle action de votre part.
+            </p>
+            <Link
+              to="/compte"
+              className="mt-8 inline-block rounded-md bg-ink px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse"
+            >
+              Voir mon espace
+            </Link>
+          </>
+        ) : null}
+
+        {result.status === "not_found" || result.status === "error" ? (
+          <>
+            <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-ink/65">
+              Aucun règlement confirmé ne correspond à cette page. Si vous venez de payer, ouvrez votre espace : la
+              commande y apparaîtra dès confirmation par PayPal.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                to="/compte"
+                className="rounded-md bg-ink px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse"
+              >
+                Voir mon espace
+              </Link>
+              <Link
+                to="/programmes"
+                className="rounded-md border border-ink/20 px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.2em] text-ink transition-colors hover:border-pulse hover:text-pulse"
+              >
+                Tous les programmes
+              </Link>
+            </div>
+          </>
+        ) : null}
+      </div>
+    </section>
+  );
+}

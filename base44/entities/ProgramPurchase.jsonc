@@ -9,7 +9,12 @@
       "type": "string"
     },
     "amount": {
-      "type": "number"
+      "type": "number",
+      "description": "Montant r\u00e9gl\u00e9 en euros"
+    },
+    "currency": {
+      "type": "string",
+      "default": "eur"
     },
     "status": {
       "type": "string",
@@ -23,9 +28,19 @@
         "green",
         "gray"
       ],
-      "default": "requested"
+      "default": "paid"
+    },
+    "checkout_id": {
+      "type": "string",
+      "description": "Paiement d'origine, une seule commande par paiement"
+    },
+    "payment_id": {
+      "type": "string"
     },
     "payment_ref": {
+      "type": "string"
+    },
+    "buyer_user_id": {
       "type": "string"
     },
     "buyer_email": {
@@ -42,10 +57,15 @@
   ],
   "rls": {
     "create": {
-      "created_by_id": "{{user.id}}"
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "read": {
       "$or": [
+        {
+          "data.buyer_user_id": "{{user.id}}"
+        },
         {
           "created_by_id": "{{user.id}}"
         },

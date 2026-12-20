@@ -1,0 +1,57 @@
+{
+  "name": "PendingCheckout",
+  "type": "object",
+  "properties": {
+    "checkout_id": {
+      "type": "string",
+      "description": "Identifiant du paiement ouvert chez PayPal"
+    },
+    "program_id": {
+      "type": "string"
+    },
+    "program_name": {
+      "type": "string"
+    },
+    "amount_cents": {
+      "type": "number",
+      "description": "Montant en centimes, fig\u00e9 c\u00f4t\u00e9 serveur"
+    },
+    "currency": {
+      "type": "string",
+      "default": "eur"
+    },
+    "buyer_user_id": {
+      "type": "string"
+    },
+    "buyer_email": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "checkout_id",
+    "program_id",
+    "buyer_user_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

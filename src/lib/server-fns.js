@@ -111,37 +111,107 @@ export const cancelBooking = createServerFn({ method: "POST" })
     return await base44.entities.Booking.update(data.id, { status: "cancelled" });
   });
 
-export const getMyPurchases = createServerFn({ method: "GET" })
-  .middleware([requireUser])
-  .handler(async ({ context }) => {
-    const res = await context
-      .getBase44()
-      .entities.ProgramPurchase.filter({ created_by_id: context.user.id }, { sort: "-created_date", limit: 50 });
-    return asArray(res);
+const PROGRAM_CURRENCY = "eur";
+
+// Crée la commande une seule fois par paiement, uniquement quand PayPal a encaissé.
+async function finalizeCheckout(base44, checkoutId) {
+  const pending = asArray(
+    await base44.entities.PendingCheckout.filter({ checkout_id: checkoutId }, { limit: 1 }),
+  )[0];
+  if (!pending) return { status: "not_found" };
+
+  const existing = asArray(
+    await base44.entities.ProgramPurchase.filter({ checkout_id: checkoutId }, { limit: 1 }),
+  )[0];
+  if (existing) return { status: "paid", order: existing };
+
+  const { items } = await base44.payments.listPurchases({ checkout_id: checkoutId });
+  const purchase = items?.[0];
+  if (purchase?.status !== "paid") return { status: purchase?.status ?? "not_found" };
+
+  const order = await base44.entities.ProgramPurchase.create({
+    program_id: pending.program_id,
+    program_name: pending.program_name,
+    amount: pending.amount_cents / 100,
+    currency: pending.currency || PROGRAM_CURRENCY,
+    status: "paid",
+    checkout_id: checkoutId,
+    payment_id: purchase.payment_id || "",
+    payment_ref: purchase.payment_id || "",
+    buyer_user_id: pending.buyer_user_id,
+    buyer_email: pending.buyer_email || "",
   });
 
-export const requestProgram = createServerFn({ method: "POST" })
+  return { status: "paid", order };
+}
+
+export const createProgramCheckout = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ program_id: z.string().min(1).max(64) }))
   .handler(async ({ data, context }) => {
     const base44 = context.getBase44();
     const program = await base44.entities.Program.get(data.program_id);
+    if (!program || program.active === false) throw new Error("Ce programme n’est pas disponible.");
 
-    const existing = await base44.entities.ProgramPurchase.filter(
-      { program_id: program.id, created_by_id: context.user.id, status: { $in: ["requested", "paid"] } },
-      { limit: 1 },
-    );
-    if (asArray(existing).length) return { already: true, program_name: program.name };
+    const amount = Math.round(Number(program.price) * 100);
+    if (!Number.isFinite(amount) || amount <= 0) throw new Error("Prix du programme invalide.");
 
-    await base44.entities.ProgramPurchase.create({
-      program_id: program.id,
-      program_name: program.name,
-      amount: program.price,
-      status: "requested",
-      buyer_email: context.user.email,
+    const checkout = await base44.asServiceRole.payments.createCheckout({
+      items: [{ name: program.name, amount, quantity: 1 }],
+      currency: PROGRAM_CURRENCY,
+      success_path: "/paiement-confirme",
+      presentation: "embedded",
     });
 
-    return { already: false, program_name: program.name, amount: program.price };
+    const checkoutId = checkout?.checkout_id || checkout?.id;
+    if (!checkoutId) throw new Error("Le paiement n’a pas pu être ouvert.");
+
+    await base44.asServiceRole.entities.PendingCheckout.create({
+      checkout_id: checkoutId,
+      program_id: program.id,
+      program_name: program.name,
+      amount_cents: amount,
+      currency: PROGRAM_CURRENCY,
+      buyer_user_id: context.user.id,
+      buyer_email: context.user.email || "",
+    });
+
+    return checkout;
+  });
+
+export const finalizePurchase = createServerFn({ method: "POST" })
+  .validator(z.object({ checkout_id: z.string().min(1).max(120) }))
+  .handler(async ({ data, context }) =>
+    finalizeCheckout(context.getBase44().asServiceRole, data.checkout_id),
+  );
+
+export const getMyPurchases = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44();
+    const purchases = asArray(
+      await base44.entities.ProgramPurchase.filter(
+        { $or: [{ buyer_user_id: context.user.id }, { created_by_id: context.user.id }] },
+        { sort: "-created_date", limit: 50 },
+      ),
+    );
+
+    // Un paiement réglé après avoir quitté le site est régularisé ici.
+    const pendings = asArray(
+      await base44.asServiceRole.entities.PendingCheckout.filter(
+        { buyer_user_id: context.user.id },
+        { sort: "-created_date", limit: 20 },
+      ),
+    );
+    const known = new Set(purchases.map((purchase) => purchase.checkout_id).filter(Boolean));
+    const missing = pendings.filter((pending) => pending.checkout_id && !known.has(pending.checkout_id));
+
+    for (const pending of missing) {
+      const result = await finalizeCheckout(base44.asServiceRole, pending.checkout_id);
+      if (result?.order) purchases.unshift(result.order);
+    }
+
+    return purchases;
   });
 
 export const sendContactMessage = createServerFn({ method: "POST" })
