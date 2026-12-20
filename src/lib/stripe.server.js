@@ -84,14 +84,16 @@ export function buildCheckoutSessionParams({ label, amountCents, kind, buyerEmai
   params.set("mode", recurring ? "subscription" : "payment");
   // Obligatoire pour le formulaire de paiement intégré : sans elle Stripe refuse la session.
   params.set("return_url", checkoutReturnUrl());
-  params.set("billing_address_collection", "auto");
+  params.set("billing_address_collection", "required");
   params.set("phone_number_collection[enabled]", "false");
+  params.set("automatic_tax[enabled]", "false");
   params.set("submit_type", "auto");
-  params.set("name_collection[individual][enabled]", "true");
   params.set("integration_identifier", "custom_embedded_web_0001");
   SHIPPING_COUNTRIES.forEach((code, index) =>
     params.set(`shipping_address_collection[allowed_countries][${index}]`, code),
   );
+  // `payment_method_collection` ne s'applique qu'aux abonnements.
+  // La mémorisation de carte exige un client Stripe par acheteur : voir STRIPE_INTEGRATION_TODO.md.
   if (recurring) params.set("payment_method_collection", "always");
 
   params.set("line_items[0][price_data][currency]", CURRENCY);
