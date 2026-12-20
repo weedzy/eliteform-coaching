@@ -14,10 +14,21 @@ import appCss from "@/index.css?url";
 if (typeof document !== 'undefined' && !window.__gads_loaded) {
   window.__gads_loaded = true;
   window.dataLayer = window.dataLayer || [];
-  const inIframe = (() => { try { return window.self !== window.top; } catch { return true; } })();
+  // Relais vers l'aperçu (iframe) : uniquement vers une origine de confiance,
+  // jamais vers une page tierce qui aurait embarqué le site.
+  const parentOrigin = (() => {
+    try {
+      if (window.self === window.top || !document.referrer) return null;
+      const parent = new URL(document.referrer);
+      const trusted = parent.origin === window.location.origin || /(^|\.)base44\.(app|com)$/.test(parent.hostname);
+      return trusted ? parent.origin : null;
+    } catch (_e) {
+      return null;
+    }
+  })();
   window.gtag = function gtag() {
     window.dataLayer.push(arguments);
-    if (inIframe) {
+    if (parentOrigin) {
       try {
         const args = Array.prototype.slice.call(arguments);
         const cmd = args[0];
@@ -30,7 +41,7 @@ if (typeof document !== 'undefined' && !window.__gads_loaded) {
             params: args.slice(1),
             type: cmd === 'event' ? (args[1] || 'event') : cmd,
           },
-        }, '*');
+        }, parentOrigin);
       } catch (_e) { /* relay must not break gtag */ }
     }
   };

@@ -399,11 +399,21 @@ export const cancelMyCoaching = createServerFn({ method: "POST" })
 // Clé publique Stripe : sans danger côté navigateur, elle sert à afficher le formulaire.
 export const getStripePublishableKey = createServerFn({ method: "GET" }).handler(async () => getPublishableKey());
 
+// Seul l'acheteur peut relire et finaliser sa propre commande.
 export const finalizePurchase = createServerFn({ method: "POST" })
+  .middleware([requireUser])
   .validator(z.object({ checkout_id: z.string().min(1).max(120) }))
-  .handler(async ({ data, context }) =>
-    finalizeCheckout(context.getBase44().asServiceRole, data.checkout_id),
-  );
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44().asServiceRole;
+    const pending = asArray(
+      await base44.entities.PendingCheckout.filter(
+        { checkout_id: data.checkout_id, buyer_user_id: context.user.id },
+        { limit: 1 },
+      ),
+    )[0];
+    if (!pending) return { status: "not_found" };
+    return finalizeCheckout(base44, data.checkout_id);
+  });
 
 export const getMyPurchases = createServerFn({ method: "GET" })
   .middleware([requireUser])
