@@ -59,7 +59,6 @@ const STEPS = [
 
 const TABS = [
   ["base", "La base"],
-  ["options", "Les options"],
   ["formules", "Les formules"],
   ["parcours", "Le parcours"],
 ];
@@ -105,8 +104,7 @@ export default function CoachingPricing() {
             </Title>
             <div className="mt-3 h-1 w-16 bg-pulse" />
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink/70">
-              Un accompagnement construit selon tes objectifs, tes besoins et le niveau de suivi que tu souhaites. Tu ne
-              paies pas pour des services dont tu n’as pas besoin.
+              Un programme sur mesure et un suivi régulier, à partir de 150 € par mois.
             </p>
           </div>
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 lg:flex-col lg:items-end lg:gap-0">
@@ -124,7 +122,7 @@ export default function CoachingPricing() {
         </div>
 
         <Tabs defaultValue="base" className="mt-8">
-          <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-md bg-mist p-1 sm:grid-cols-4">
+          <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-md bg-mist p-1">
             {TABS.map(([value, label]) => (
               <TabsTrigger key={value} value={value} className={tabTriggerClass}>
                 {label}
@@ -134,37 +132,23 @@ export default function CoachingPricing() {
 
           <TabsContent value="base" className="mt-5">
             <div className="max-w-2xl">
-              <Kicker>01 — La base</Kicker>
-              <SubTitle>Le socle de ton accompagnement</SubTitle>
-              <PricingCard
-                title="Programme personnalisé + suivi"
-                price="150 €"
-                unit="/ mois"
-                groups={BASE_GROUPS}
-                note="Idéal si tu veux un plan sur mesure et un coach qui suit ta progression de près."
-              />
+              <Kicker>01 — Le socle</Kicker>
+              <SubTitle>Programme personnalisé + suivi</SubTitle>
+              <PricingCard title="Le socle" price="150 €" unit="/ mois" groups={BASE_GROUPS} />
             </div>
-          </TabsContent>
-
-          <TabsContent value="options" className="mt-5">
-            <Kicker>02 — Les options</Kicker>
-            <SubTitle>Ajoute les options dont tu as besoin</SubTitle>
-            <div className="grid gap-3 md:grid-cols-2">
-              <PricingCard title="Suivi nutritionnel" price="+50 €" unit="/ mois" groups={NUTRITION} />
-              <PricingCard title="Coaching individuel" price="+50 €" unit="/ séance" groups={INDIVIDUEL} />
-            </div>
-            <div className="mt-3 rounded-lg border border-pulse px-4 py-3.5">
+            <div className="mt-4 max-w-3xl">
               <div className="font-heading text-[11px] font-bold uppercase tracking-[0.3em] text-pulse">
-                Déjà inclus dans ton socle à 150 €
+                Options à ajouter
               </div>
-              <p className="mt-1.5 text-[14px] leading-relaxed text-ink">
-                Ton programme personnalisé et ton suivi régulier : points de suivi, analyse et ajustements.
-              </p>
+              <div className="mt-2 grid gap-3 md:grid-cols-2">
+                <PricingCard title="Suivi nutritionnel" price="+50 €" unit="/ mois" groups={NUTRITION} />
+                <PricingCard title="Coaching individuel" price="+50 €" unit="/ séance" groups={INDIVIDUEL} />
+              </div>
             </div>
           </TabsContent>
 
           <TabsContent value="formules" className="mt-5">
-            <Kicker>03 — Les formules</Kicker>
+            <Kicker>02 — Les formules</Kicker>
             <SubTitle>Exemples d’accompagnement</SubTitle>
             <div className="hidden grid-cols-[150px_1fr_auto] items-center gap-4 px-4 pb-2 font-heading text-[10px] font-bold uppercase tracking-[0.24em] text-steel sm:grid">
               <span>Formule</span>
@@ -190,18 +174,9 @@ export default function CoachingPricing() {
                 </button>
               ))}
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setDetailsOpen(true)}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-pulse px-5 py-2.5 font-heading text-[10px] font-bold uppercase tracking-[0.2em] text-pulse transition-colors hover:bg-pulse hover:text-white"
-              >
-                Voir les formules détaillées
-              </button>
-              <p className="font-heading text-[10px] font-bold uppercase tracking-[0.2em] text-steel">
-                Clique sur une formule pour régler par carte bancaire
-              </p>
-            </div>
+            <p className="mt-3 font-heading text-[10px] font-bold uppercase tracking-[0.2em] text-steel">
+              Clique sur une formule pour régler par carte bancaire
+            </p>
           </TabsContent>
 
           <TabsContent value="parcours" className="mt-5">
@@ -228,8 +203,7 @@ export default function CoachingPricing() {
               Ton objectif. Tes besoins. <span className="text-pulse">Ton accompagnement.</span>
             </p>
             <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-steel">
-              Chaque accompagnement est construit à partir de ton bilan initial afin de déterminer le niveau de
-              programmation et de suivi le plus adapté à ta situation.
+              Le niveau de suivi est défini ensemble lors de ton bilan initial.
             </p>
             <div className="mt-3 flex flex-wrap items-baseline gap-x-2">
               <span className="font-heading text-[10px] font-bold uppercase tracking-[0.2em] text-steel">À partir de</span>
