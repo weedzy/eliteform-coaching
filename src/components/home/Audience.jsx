@@ -4,7 +4,7 @@ import { AUDIENCE, OBJECTIVES } from "@/lib/site-data";
 export default function Audience() {
   return (
     <section id="pour-qui" className="border-b border-line bg-card">
-      <div className="shell py-20 md:py-28">
+      <div className="shell section-pad">
         <SectionHead
           index="02"
           kicker="Pour qui"
@@ -12,25 +12,23 @@ export default function Audience() {
           description="Le niveau change le contenu des séances, jamais la rigueur du suivi."
         />
 
-        <div className="mt-12 divide-y divide-line border-y border-line">
+        <div className="mt-8 grid gap-px overflow-hidden rounded-md border border-line bg-line md:grid-cols-3">
           {AUDIENCE.map((profile) => (
-            <div key={profile.name} className="grid gap-4 py-7 md:grid-cols-[160px_1fr] md:items-baseline md:gap-10">
-              <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-pulse">{profile.code}</span>
-              <div className="grid gap-3 md:grid-cols-[240px_1fr] md:items-baseline md:gap-10">
-                <h3 className="font-display text-xl uppercase leading-tight text-ink md:text-2xl">{profile.name}</h3>
-                <p className="max-w-2xl text-[15px] leading-relaxed text-ink/60">{profile.text}</p>
-              </div>
+            <div key={profile.name} className="bg-card p-5 md:p-6">
+              <span className="font-mono text-[9px] uppercase tracking-[0.24em] text-pulse">{profile.code}</span>
+              <h3 className="mt-2 font-display text-lg uppercase leading-tight text-ink md:text-xl">{profile.name}</h3>
+              <p className="mt-2.5 text-[14px] leading-relaxed text-ink/60">{profile.text}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-12">
+        <div className="mt-6">
           <span className="kicker">Objectifs traités</span>
-          <div className="mt-4 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-3 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {OBJECTIVES.map((objective) => (
-              <div key={objective.label} className="bg-card p-5">
-                <div className="font-display text-base uppercase leading-tight text-ink">{objective.label}</div>
-                <div className="mt-2 font-mono text-[9px] uppercase tracking-[0.2em] text-steel">{objective.note}</div>
+              <div key={objective.label} className="bg-card px-4 py-3.5">
+                <div className="font-display text-[13px] uppercase leading-tight text-ink">{objective.label}</div>
+                <div className="mt-1 font-mono text-[9px] uppercase tracking-[0.2em] text-steel">{objective.note}</div>
               </div>
             ))}
           </div>

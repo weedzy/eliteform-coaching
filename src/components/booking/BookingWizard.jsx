@@ -88,7 +88,7 @@ export default function BookingWizard({ initialType }) {
 
   if (confirmed && confirmed.payment_status === "pending" && !payLater) {
     return (
-      <div className="rounded-md border border-line bg-card p-6 md:p-10">
+      <div className="rounded-md border border-line bg-card p-5 md:p-7">
         <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-pulse">Dernière étape · règlement</div>
         <h2 className="mt-4 font-display text-2xl uppercase leading-tight text-ink md:text-3xl">
           {confirmed.session_name} · {confirmed.price} €
@@ -115,7 +115,7 @@ export default function BookingWizard({ initialType }) {
 
   if (confirmed) {
     return (
-      <div className="rounded-md border border-line bg-card p-6 md:p-10">
+      <div className="rounded-md border border-line bg-card p-5 md:p-7">
         <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-pulse">Séance confirmée</div>
         <h2 className="mt-4 font-display text-2xl uppercase leading-tight text-ink md:text-3xl">
           {confirmed.session_name}
@@ -155,11 +155,11 @@ export default function BookingWizard({ initialType }) {
           const number = index + 1;
           const active = step === number;
           return (
-            <div key={label} className={`px-4 py-4 ${active ? "bg-mist/50" : ""}`}>
+            <div key={label} className={`px-3 py-2.5 ${active ? "bg-mist/50" : ""}`}>
               <div className={`font-mono text-[9px] uppercase tracking-[0.2em] ${active ? "text-pulse" : "text-steel"}`}>
                 0{number}
               </div>
-              <div className={`mt-1 font-mono text-[9px] uppercase tracking-[0.14em] ${active ? "text-ink" : "text-steel"}`}>
+              <div className={`mt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] ${active ? "text-ink" : "text-steel"}`}>
                 {label}
               </div>
             </div>
@@ -167,11 +167,11 @@ export default function BookingWizard({ initialType }) {
         })}
       </div>
 
-      <div className="p-5 md:p-8">
+      <div className="p-4 md:p-6">
         {step === 1 ? (
           <div>
             <h2 className="font-display text-xl uppercase leading-tight text-ink">Quel type de séance ?</h2>
-            <div className="mt-5 grid gap-3">
+            <div className="mt-4 grid gap-2.5">
               {SESSION_TYPES.map((item) => (
                 <button
                   key={item.id}
@@ -217,7 +217,7 @@ export default function BookingWizard({ initialType }) {
               </p>
             ) : (
               <>
-                <div className="mt-5 flex gap-2 overflow-x-auto pb-2">
+                <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
                   {days.map((day) => (
                     <button
                       key={day.date}
@@ -254,7 +254,7 @@ export default function BookingWizard({ initialType }) {
                 </div>
               </>
             )}
-            <div className="mt-6 flex gap-3">
+            <div className="mt-5 flex gap-3">
               <button
                 type="button"
                 onClick={() => setStep(1)}
@@ -359,7 +359,7 @@ export default function BookingWizard({ initialType }) {
 
             {error ? <p className="mt-4 text-[13px] text-destructive">{error}</p> : null}
 
-            <div className="mt-6 flex gap-3">
+            <div className="mt-5 flex gap-3">
               <button
                 type="button"
                 onClick={() => setStep(2)}
