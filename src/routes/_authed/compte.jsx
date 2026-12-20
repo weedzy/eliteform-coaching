@@ -73,9 +73,18 @@ function ComptePage() {
     <section className="bg-paper">
       <div className="shell py-12 md:py-20">
         <TabRootHeader className="mb-8" />
-        <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.26em] text-steel">
-          <span className="h-1.5 w-1.5 bg-pulse" />
-          Mon espace
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.26em] text-steel">
+            <span className="h-1.5 w-1.5 bg-pulse" />
+            Mon espace
+          </div>
+          <button
+            type="button"
+            onClick={() => logout()}
+            className="font-mono text-[10px] uppercase tracking-[0.2em] text-steel underline underline-offset-4 transition-colors hover:text-pulse"
+          >
+            Se déconnecter
+          </button>
         </div>
         <h1 className="mt-5 font-display text-[clamp(1.8rem,4.4vw,3.2rem)] uppercase leading-[0.95] text-ink">
           Vos séances<br />

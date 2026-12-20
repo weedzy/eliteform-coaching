@@ -107,6 +107,26 @@ export default function SiteHeader() {
                 </a>
               )
             )}
+            {!isLoadingAuth && isAuthenticated ? (
+              <Link
+                to="/compte"
+                onClick={() => setOpen(false)}
+                className="border-b border-line/70 py-4 font-mono text-[11px] uppercase tracking-[0.22em] text-ink/80"
+              >
+                Mon espace
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  navigateToLogin();
+                }}
+                className="border-b border-line/70 py-4 text-left font-mono text-[11px] uppercase tracking-[0.22em] text-ink/80"
+              >
+                Connexion
+              </button>
+            )}
             <Link
               to="/reserver"
               onClick={() => setOpen(false)}
