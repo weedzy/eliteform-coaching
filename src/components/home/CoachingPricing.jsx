@@ -139,14 +139,19 @@ export default function CoachingPricing() {
         <div className="mt-14">
           <Kicker>03 — Les formules</Kicker>
           <h3 className="mt-2 mb-6 font-heading text-2xl font-bold uppercase text-ink">Exemples d’accompagnement</h3>
-          <div className="space-y-3">
+          <div className="hidden grid-cols-[180px_1fr_auto] items-center gap-6 px-5 pb-3 font-heading text-[10px] font-bold uppercase tracking-[0.24em] text-steel sm:grid">
+            <span>Formule</span>
+            <span>Composition</span>
+            <span className="text-right">Total</span>
+          </div>
+          <div className="space-y-2">
             {FORMULAS.map(([name, composition, total]) => (
               <div
                 key={name}
-                className="flex flex-col gap-1 rounded-lg border-l-4 border-pulse bg-card px-5 py-4 sm:flex-row sm:items-center sm:gap-6"
+                className="grid gap-1 rounded-lg border-l-4 border-pulse bg-card px-5 py-4 sm:grid-cols-[180px_1fr_auto] sm:items-center sm:gap-6"
               >
-                <div className="font-heading text-base font-bold uppercase tracking-[0.08em] text-ink sm:w-40">{name}</div>
-                <div className="flex-1 text-sm text-steel">{composition}</div>
+                <div className="font-heading text-base font-bold uppercase tracking-[0.08em] text-ink">{name}</div>
+                <div className="text-sm text-steel">{composition}</div>
                 <div className="font-heading text-lg font-bold text-pulse sm:text-right">{total}</div>
               </div>
             ))}
@@ -163,6 +168,15 @@ export default function CoachingPricing() {
             Chaque accompagnement est construit à partir de ton bilan initial afin de déterminer le niveau de
             programmation et de suivi le plus adapté à ta situation.
           </p>
+          <div className="mt-8">
+            <div className="font-heading text-[11px] font-bold uppercase tracking-[0.2em] text-ink">
+              Programme personnalisé + suivi + les options dont tu as réellement besoin
+            </div>
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-3">
+              <span className="text-sm text-steel">À partir de</span>
+              <span className="font-heading text-2xl font-bold text-pulse">150 € / mois</span>
+            </div>
+          </div>
           <Link
             to="/reserver"
             search={{ type: "bilan" }}
