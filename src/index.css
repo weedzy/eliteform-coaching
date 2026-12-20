@@ -4,33 +4,33 @@
 
 @layer base {
   :root {
-    /* Palette : bleu doux & sable */
-    --paper: 36 55% 91%;      /* #F5EBDD */
-    --ink: 207 38% 23%;       /* #243C50 */
-    --pulse: 203 31% 55%;     /* #6B95B0 */
-    --mist: 200 40% 87%;      /* #D2E2EB */
-    --steel: 207 15% 45%;
-    --line: 207 22% 82%;
+    /* Palette : noir, rouge & blanc */
+    --paper: 0 0% 5%;         /* #0D0D0D */
+    --ink: 0 0% 100%;         /* #FFFFFF */
+    --pulse: 0 72% 51%;       /* #DC2626 */
+    --mist: 0 0% 11%;         /* #1C1C1C */
+    --steel: 0 0% 58%;
+    --line: 0 0% 18%;
 
-    --background: 36 55% 91%;
-    --foreground: 207 38% 23%;
-    --card: 36 62% 95%;
-    --card-foreground: 207 38% 23%;
-    --popover: 36 62% 96%;
-    --popover-foreground: 207 38% 23%;
-    --primary: 207 38% 23%;
-    --primary-foreground: 36 55% 94%;
-    --secondary: 200 40% 90%;
-    --secondary-foreground: 207 38% 23%;
-    --muted: 200 35% 91%;
-    --muted-foreground: 207 15% 42%;
-    --accent: 203 31% 55%;
-    --accent-foreground: 36 55% 96%;
-    --destructive: 0 60% 45%;
-    --destructive-foreground: 36 55% 96%;
-    --border: 207 22% 82%;
-    --input: 207 22% 80%;
-    --ring: 203 31% 55%;
+    --background: 0 0% 5%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 9%;
+    --card-foreground: 0 0% 100%;
+    --popover: 0 0% 9%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 0 72% 51%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 13%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 13%;
+    --muted-foreground: 0 0% 62%;
+    --accent: 0 72% 51%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 18%;
+    --input: 0 0% 22%;
+    --ring: 0 72% 51%;
     --radius: 0.5rem;
 
     --font-display: "Archivo Black", "Archivo", ui-sans-serif, system-ui, sans-serif;
@@ -38,48 +38,24 @@
     --font-body: "Archivo", ui-sans-serif, system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    --chart-1: 203 31% 55%;
-    --chart-2: 207 38% 23%;
-    --chart-3: 200 40% 75%;
-    --chart-4: 36 45% 70%;
-    --chart-5: 207 20% 40%;
-    --sidebar-background: 36 55% 93%;
-    --sidebar-foreground: 207 38% 23%;
-    --sidebar-primary: 207 38% 23%;
-    --sidebar-primary-foreground: 36 55% 94%;
-    --sidebar-accent: 200 40% 90%;
-    --sidebar-accent-foreground: 207 38% 23%;
-    --sidebar-border: 207 22% 82%;
-    --sidebar-ring: 203 31% 55%;
+    --chart-1: 0 72% 51%;
+    --chart-2: 0 0% 100%;
+    --chart-3: 0 0% 62%;
+    --chart-4: 0 0% 32%;
+    --chart-5: 0 0% 16%;
+    --sidebar-background: 0 0% 8%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 0 72% 51%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 13%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 18%;
+    --sidebar-ring: 0 72% 51%;
   }
 
+  /* Le site est noir de bout en bout : le thème sombre ne change plus la palette. */
   .dark {
-    --paper: 207 38% 14%;
-    --ink: 36 45% 94%;
-    --pulse: 203 40% 62%;
-    --mist: 207 30% 22%;
-    --steel: 207 12% 62%;
-    --line: 207 20% 28%;
-
-    --background: 207 38% 14%;
-    --foreground: 36 45% 94%;
-    --card: 207 34% 17%;
-    --card-foreground: 36 45% 94%;
-    --popover: 207 34% 17%;
-    --popover-foreground: 36 45% 94%;
-    --primary: 36 45% 94%;
-    --primary-foreground: 207 38% 14%;
-    --secondary: 207 28% 22%;
-    --secondary-foreground: 36 45% 94%;
-    --muted: 207 28% 22%;
-    --muted-foreground: 207 12% 66%;
-    --accent: 203 40% 62%;
-    --accent-foreground: 207 38% 14%;
-    --destructive: 0 55% 45%;
-    --destructive-foreground: 36 45% 96%;
-    --border: 207 20% 28%;
-    --input: 207 20% 28%;
-    --ring: 203 40% 62%;
+    color-scheme: dark;
   }
 }
 
@@ -89,6 +65,7 @@
   }
 
   html {
+    color-scheme: dark;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }

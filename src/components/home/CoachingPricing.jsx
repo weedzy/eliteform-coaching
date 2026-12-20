@@ -61,13 +61,13 @@ const FORMULAS = [
 
 function Kicker({ children }) {
   return (
-    <div className="font-heading text-[11px] font-bold uppercase tracking-[0.3em] text-red-600">{children}</div>
+    <div className="font-heading text-[11px] font-bold uppercase tracking-[0.3em] text-pulse">{children}</div>
   );
 }
 
 function Title({ children }) {
   return (
-    <h2 className="mt-3 font-heading text-[clamp(1.75rem,4vw,3rem)] font-bold uppercase leading-[1.05] text-white">
+    <h2 className="mt-3 font-heading text-[clamp(1.75rem,4vw,3rem)] font-bold uppercase leading-[1.05] text-ink">
       {children}
     </h2>
   );
@@ -75,26 +75,26 @@ function Title({ children }) {
 
 export default function CoachingPricing() {
   return (
-    <section id="offres" className="border-b border-red-600 bg-neutral-950 text-white">
+    <section id="offres" className="border-b border-pulse bg-background text-ink">
       <div className="shell py-20 md:py-28">
         <Kicker>Coaching en ligne · Tarifs</Kicker>
         <Title>
-          Ton coaching <span className="text-red-600">sur mesure</span>
+          Ton coaching <span className="text-pulse">sur mesure</span>
         </Title>
-        <div className="mt-5 h-1 w-20 bg-red-600" />
-        <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-neutral-300">
+        <div className="mt-5 h-1 w-20 bg-pulse" />
+        <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-ink/70">
           Un accompagnement construit selon tes objectifs, tes besoins et le niveau de suivi que tu souhaites. Tu ne paies
           pas pour des services dont tu n’as pas besoin.
         </p>
         <div className="mt-8 flex flex-wrap items-end gap-x-3 gap-y-1">
-          <span className="font-heading text-[11px] font-bold uppercase tracking-[0.3em] text-neutral-400">À partir de</span>
-          <span className="font-heading text-5xl font-bold leading-none text-red-600 md:text-6xl">150 €</span>
-          <span className="font-heading text-lg font-bold uppercase text-white">/ mois</span>
+          <span className="font-heading text-[11px] font-bold uppercase tracking-[0.3em] text-steel">À partir de</span>
+          <span className="font-heading text-5xl font-bold leading-none text-pulse md:text-6xl">150 €</span>
+          <span className="font-heading text-lg font-bold uppercase text-ink">/ mois</span>
         </div>
 
         <div className="mt-14">
           <Kicker>01 — La base</Kicker>
-          <h3 className="mt-2 mb-6 font-heading text-2xl font-bold uppercase text-white">Le socle de ton accompagnement</h3>
+          <h3 className="mt-2 mb-6 font-heading text-2xl font-bold uppercase text-ink">Le socle de ton accompagnement</h3>
           <PricingCard
             title="Programme personnalisé + suivi"
             price="150 €"
@@ -108,12 +108,12 @@ export default function CoachingPricing() {
           <Kicker>Ton parcours</Kicker>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map(([name, text], index) => (
-              <div key={name} className="rounded-lg bg-neutral-900 p-5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-red-600 font-heading text-sm font-bold text-white">
+              <div key={name} className="rounded-lg bg-card p-5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-pulse font-heading text-sm font-bold text-white">
                   {index + 1}
                 </div>
-                <div className="mt-4 font-heading text-base font-bold text-white">{name}</div>
-                <p className="mt-1 text-sm leading-relaxed text-neutral-400">{text}</p>
+                <div className="mt-4 font-heading text-base font-bold text-ink">{name}</div>
+                <p className="mt-1 text-sm leading-relaxed text-steel">{text}</p>
               </div>
             ))}
           </div>
@@ -121,16 +121,16 @@ export default function CoachingPricing() {
 
         <div className="mt-14">
           <Kicker>02 — Les options</Kicker>
-          <h3 className="mt-2 mb-6 font-heading text-2xl font-bold uppercase text-white">Ajoute les options dont tu as besoin</h3>
+          <h3 className="mt-2 mb-6 font-heading text-2xl font-bold uppercase text-ink">Ajoute les options dont tu as besoin</h3>
           <div className="grid gap-4 lg:grid-cols-2">
             <PricingCard title="Suivi nutritionnel" price="+50 €" unit="/ mois" groups={NUTRITION} />
             <PricingCard title="Coaching individuel" price="+50 €" unit="/ séance" groups={INDIVIDUEL} />
           </div>
-          <div className="mt-4 rounded-lg border border-red-600 p-5">
-            <div className="font-heading text-[11px] font-bold uppercase tracking-[0.3em] text-red-600">
+          <div className="mt-4 rounded-lg border border-pulse p-5">
+            <div className="font-heading text-[11px] font-bold uppercase tracking-[0.3em] text-pulse">
               Déjà inclus dans ton socle à 150 €
             </div>
-            <p className="mt-2 text-[15px] text-white">
+            <p className="mt-2 text-[15px] text-ink">
               Ton programme personnalisé et ton suivi régulier : points de suivi, analyse et ajustements.
             </p>
           </div>
@@ -138,35 +138,35 @@ export default function CoachingPricing() {
 
         <div className="mt-14">
           <Kicker>03 — Les formules</Kicker>
-          <h3 className="mt-2 mb-6 font-heading text-2xl font-bold uppercase text-white">Exemples d’accompagnement</h3>
+          <h3 className="mt-2 mb-6 font-heading text-2xl font-bold uppercase text-ink">Exemples d’accompagnement</h3>
           <div className="space-y-3">
             {FORMULAS.map(([name, composition, total]) => (
               <div
                 key={name}
-                className="flex flex-col gap-1 rounded-lg border-l-4 border-red-600 bg-neutral-900 px-5 py-4 sm:flex-row sm:items-center sm:gap-6"
+                className="flex flex-col gap-1 rounded-lg border-l-4 border-pulse bg-card px-5 py-4 sm:flex-row sm:items-center sm:gap-6"
               >
-                <div className="font-heading text-base font-bold uppercase tracking-[0.08em] text-white sm:w-40">{name}</div>
-                <div className="flex-1 text-sm text-neutral-400">{composition}</div>
-                <div className="font-heading text-lg font-bold text-red-600 sm:text-right">{total}</div>
+                <div className="font-heading text-base font-bold uppercase tracking-[0.08em] text-ink sm:w-40">{name}</div>
+                <div className="flex-1 text-sm text-steel">{composition}</div>
+                <div className="font-heading text-lg font-bold text-pulse sm:text-right">{total}</div>
               </div>
             ))}
           </div>
         </div>
 
         <div className="mt-14 max-w-2xl">
-          <p className="font-heading text-[clamp(1.4rem,3vw,2rem)] font-bold uppercase leading-tight text-white">
+          <p className="font-heading text-[clamp(1.4rem,3vw,2rem)] font-bold uppercase leading-tight text-ink">
             Ton objectif. Tes besoins.
             <br />
-            <span className="text-red-600">Ton accompagnement.</span>
+            <span className="text-pulse">Ton accompagnement.</span>
           </p>
-          <p className="mt-4 text-[15px] leading-relaxed text-neutral-400">
+          <p className="mt-4 text-[15px] leading-relaxed text-steel">
             Chaque accompagnement est construit à partir de ton bilan initial afin de déterminer le niveau de
             programmation et de suivi le plus adapté à ta situation.
           </p>
           <Link
             to="/reserver"
             search={{ type: "bilan" }}
-            className="mt-8 inline-flex items-center justify-center rounded-md bg-red-600 px-6 py-4 font-heading text-xs font-bold uppercase tracking-[0.2em] text-white transition-colors hover:bg-red-500"
+            className="mt-8 inline-flex items-center justify-center rounded-md bg-pulse px-6 py-4 font-heading text-xs font-bold uppercase tracking-[0.2em] text-white transition-colors hover:bg-pulse/85"
           >
             Réserver mon bilan initial
           </Link>

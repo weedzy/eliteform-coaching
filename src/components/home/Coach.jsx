@@ -12,7 +12,7 @@ export default function Coach() {
     <section id="coach" className="border-b border-line bg-paper">
       <div className="shell py-20 md:py-28">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-          <div className="relative aspect-[3/4] overflow-hidden bg-ink">
+          <div className="relative aspect-[3/4] overflow-hidden bg-mist">
             <Image
               src={IMAGES.coach}
               alt="Portrait du coach dans le studio d’entraînement"

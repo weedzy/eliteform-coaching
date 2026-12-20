@@ -70,7 +70,7 @@ function PaymentConfirmation() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/compte"
-                className="rounded-md bg-ink px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse"
+                className="rounded-md bg-ink px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse hover:text-white"
               >
                 Voir mon espace
               </Link>
@@ -92,7 +92,7 @@ function PaymentConfirmation() {
             </p>
             <Link
               to="/compte"
-              className="mt-8 inline-block rounded-md bg-ink px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse"
+              className="mt-8 inline-block rounded-md bg-ink px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse hover:text-white"
             >
               Voir mon espace
             </Link>
@@ -108,7 +108,7 @@ function PaymentConfirmation() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/compte"
-                className="rounded-md bg-ink px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse"
+                className="rounded-md bg-ink px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse hover:text-white"
               >
                 Voir mon espace
               </Link>

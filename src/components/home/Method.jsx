@@ -14,7 +14,7 @@ export default function Method() {
         />
 
         <div className="mt-12 grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-          <div className="relative aspect-[4/5] overflow-hidden bg-ink lg:sticky lg:top-24 lg:aspect-[4/5]">
+          <div className="relative aspect-[4/5] overflow-hidden bg-mist lg:sticky lg:top-24 lg:aspect-[4/5]">
             <Image
               src={IMAGES.barbell}
               alt="Mains agrippant une barre d’haltérophilie couverte de craie"

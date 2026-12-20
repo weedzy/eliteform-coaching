@@ -22,17 +22,17 @@ function ProgramsPage() {
 
   return (
     <>
-      <section className="border-b border-line bg-ink text-paper">
+      <section className="border-b border-line bg-background text-ink">
         <div className="shell py-16 md:py-24">
-          <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.26em] text-paper/50">
+          <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.26em] text-ink/50">
             <span className="h-1.5 w-1.5 bg-pulse" />
             Programmes numériques
           </div>
           <h1 className="mt-6 max-w-3xl font-display text-[clamp(2rem,5.6vw,4.4rem)] uppercase leading-[0.92]">
             S’entraîner seul,<br />
-            <span className="text-paper/45">mais pas sans plan</span>
+            <span className="text-ink/40">mais pas sans plan</span>
           </h1>
-          <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-paper/65">
+          <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-ink/65">
             Chaque programme est un cycle complet : semaines détaillées, charges cibles, fiches de séance et tests de
             progression. Paiement unique, accès immédiat dans votre espace.
           </p>
@@ -54,7 +54,7 @@ function ProgramsPage() {
                   params={{ programId: program.id }}
                   className="group flex flex-col overflow-hidden rounded-md border border-line bg-card transition-colors hover:border-ink/30"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-ink">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-mist">
                     {program.image_url ? (
                       <Image
                         src={program.image_url}

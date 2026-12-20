@@ -55,7 +55,7 @@ export default function BuyProgram({ program }) {
         <button
           type="button"
           onClick={navigateToLogin}
-          className="w-full rounded-md bg-ink px-5 py-4 font-mono text-[10px] uppercase tracking-[0.22em] text-paper transition-colors hover:bg-pulse"
+          className="w-full rounded-md bg-ink px-5 py-4 font-mono text-[10px] uppercase tracking-[0.22em] text-paper transition-colors hover:bg-pulse hover:text-white"
         >
           Se connecter pour acheter
         </button>

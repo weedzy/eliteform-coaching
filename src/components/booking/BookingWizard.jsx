@@ -98,7 +98,7 @@ export default function BookingWizard({ initialType }) {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             to="/compte"
-            className="rounded-md bg-ink px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse"
+            className="rounded-md bg-ink px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse hover:text-white"
           >
             Voir mon espace
           </Link>
@@ -162,7 +162,7 @@ export default function BookingWizard({ initialType }) {
             <button
               type="button"
               onClick={() => setStep(2)}
-              className="mt-6 w-full rounded-md bg-ink px-5 py-4 font-mono text-[10px] uppercase tracking-[0.22em] text-paper transition-colors hover:bg-pulse"
+              className="mt-6 w-full rounded-md bg-ink px-5 py-4 font-mono text-[10px] uppercase tracking-[0.22em] text-paper transition-colors hover:bg-pulse hover:text-white"
             >
               Choisir un créneau
             </button>
@@ -231,7 +231,7 @@ export default function BookingWizard({ initialType }) {
                 type="button"
                 onClick={() => setStep(3)}
                 disabled={!slotTime}
-                className="flex-1 rounded-md bg-ink px-5 py-4 font-mono text-[10px] uppercase tracking-[0.22em] text-paper transition-colors hover:bg-pulse disabled:opacity-40"
+                className="flex-1 rounded-md bg-ink px-5 py-4 font-mono text-[10px] uppercase tracking-[0.22em] text-paper transition-colors hover:bg-pulse hover:text-white disabled:opacity-40"
               >
                 Continuer
               </button>
@@ -254,7 +254,7 @@ export default function BookingWizard({ initialType }) {
                 <button
                   type="button"
                   onClick={() => navigateToLogin()}
-                  className="mt-3 rounded-md bg-ink px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse"
+                  className="mt-3 rounded-md bg-ink px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse hover:text-white"
                 >
                   Se connecter ou créer un compte
                 </button>
@@ -335,7 +335,7 @@ export default function BookingWizard({ initialType }) {
               <button
                 type="submit"
                 disabled={saving || !isAuthenticated || isLoadingAuth}
-                className="flex-1 rounded-md bg-pulse px-5 py-4 font-mono text-[10px] uppercase tracking-[0.22em] text-white transition-colors hover:bg-ink disabled:opacity-40"
+                className="flex-1 rounded-md bg-pulse px-5 py-4 font-mono text-[10px] uppercase tracking-[0.22em] text-white transition-colors hover:bg-ink hover:text-paper disabled:opacity-40"
               >
                 {saving ? "Confirmation…" : "Confirmer la séance"}
               </button>

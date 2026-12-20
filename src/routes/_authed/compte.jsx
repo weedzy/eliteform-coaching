@@ -91,7 +91,7 @@ function ComptePage() {
                 </p>
                 <Link
                   to="/reserver"
-                  className="mt-4 inline-block rounded-md bg-ink px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse"
+                  className="mt-4 inline-block rounded-md bg-ink px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-paper transition-colors hover:bg-pulse hover:text-white"
                 >
                   Réserver une séance
                 </Link>

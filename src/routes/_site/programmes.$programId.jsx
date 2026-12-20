@@ -39,7 +39,7 @@ function ProgramPage() {
       <section className="bg-paper">
         <div className="shell grid gap-10 py-12 md:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
           <div>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-ink">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-mist">
               {program.image_url ? (
                 <Image
                   src={program.image_url}

@@ -67,7 +67,7 @@ export default function SiteHeader() {
           )}
           <Link
             to="/reserver"
-            className="bg-ink px-5 py-3 font-mono text-[10px] uppercase tracking-[0.22em] text-paper transition-colors hover:bg-pulse"
+            className="bg-ink px-5 py-3 font-mono text-[10px] uppercase tracking-[0.22em] text-paper transition-colors hover:bg-pulse hover:text-white"
           >
             Réserver
           </Link>

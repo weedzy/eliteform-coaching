@@ -30,7 +30,7 @@ export default function ProgramsTeaser({ programs }) {
               to="/programmes"
               className="group flex flex-col overflow-hidden rounded-md border border-line bg-card transition-colors hover:border-ink/30"
             >
-              <div className="relative aspect-[4/3] overflow-hidden bg-ink">
+              <div className="relative aspect-[4/3] overflow-hidden bg-mist">
                 <Image
                   src={program.image_url || program.image}
                   alt={`Programme ${program.name}`}

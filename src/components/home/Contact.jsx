@@ -148,7 +148,7 @@ export default function Contact() {
                   <button
                     type="submit"
                     disabled={state === "sending"}
-                    className="w-full rounded-md bg-ink px-5 py-4 font-mono text-[10px] uppercase tracking-[0.22em] text-paper transition-colors hover:bg-pulse disabled:opacity-60 sm:w-auto sm:px-8"
+                    className="w-full rounded-md bg-ink px-5 py-4 font-mono text-[10px] uppercase tracking-[0.22em] text-paper transition-colors hover:bg-pulse hover:text-white disabled:opacity-60 sm:w-auto sm:px-8"
                   >
                     {state === "sending" ? "Envoi…" : "Envoyer le message"}
                   </button>

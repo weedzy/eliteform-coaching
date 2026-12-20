@@ -43,7 +43,7 @@ export default function NativeTabBar() {
   return (
     <nav
       aria-label="Navigation de l’application"
-      className="fixed inset-x-3 z-[60] flex items-stretch gap-1 rounded-2xl border border-line bg-paper/95 px-2 pt-2 shadow-[0_-10px_30px_rgba(36,60,80,0.14)] backdrop-blur-md lg:hidden"
+      className="fixed inset-x-3 z-[60] flex items-stretch gap-1 rounded-2xl border border-line bg-paper/95 px-2 pt-2 shadow-[0_-10px_30px_rgba(0,0,0,0.55)] backdrop-blur-md lg:hidden"
       style={{ bottom: "8px", paddingBottom: "max(10px, calc(env(safe-area-inset-bottom, 0px) - 8px))" }}
     >
       {TABS.map((tab) => {
