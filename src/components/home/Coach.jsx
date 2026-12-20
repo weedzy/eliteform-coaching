@@ -15,10 +15,11 @@ export default function Coach() {
           <div className="relative aspect-[3/4] overflow-hidden bg-mist">
             <Image
               src={IMAGES.coach}
-              alt="Portrait de Yann, coach, dans le studio d’entraînement"
+              alt="Yann, coach, en séance sur une machine Hammer Strength dans une salle éclairée de néon rouge"
               className="h-full w-full"
               fittingType="fill"
-              focalPointY={0.35}
+              focalPointX={0.5}
+              focalPointY={0.5}
             />
           </div>
 

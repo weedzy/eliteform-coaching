@@ -17,9 +17,11 @@ export default function Method() {
           <div className="relative aspect-[4/5] overflow-hidden bg-mist lg:sticky lg:top-24 lg:aspect-[4/5]">
             <Image
               src={IMAGES.barbell}
-              alt="Mains agrippant une barre d’haltérophilie couverte de craie"
+              alt="Yann à l’entraînement sur une machine Hammer Strength, néon rouge dans une salle sombre"
               className="h-full w-full"
               fittingType="fill"
+              focalPointX={0.5}
+              focalPointY={0.5}
             />
             <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between p-5 font-mono text-[9px] uppercase tracking-[0.22em] text-paper/70">
               <span>Densité · Tension · Contrôle</span>
