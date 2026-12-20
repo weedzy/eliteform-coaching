@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { finalizeCheckout, syncSubscription } from "@/lib/fulfillment.server";
+import { finalizeCheckout, revokeForCharge, syncSubscription } from "@/lib/fulfillment.server";
 import { getWebhookSecret, verifyStripeSignature } from "@/lib/stripe.server";
 
 // Stripe n'a pas de session Base44 : la signature de la requête est la preuve d'identité.
@@ -45,6 +45,9 @@ export const Route = createFileRoute("/api/public-routes/stripe-webhook")({
             event.type === "customer.subscription.deleted"
           ) {
             await syncSubscription(base44, object);
+          } else if (event.type === "charge.refunded") {
+            // Remboursement : l'accès correspondant est retiré.
+            await revokeForCharge(base44, object);
           }
         } catch (error) {
           console.error("Webhook Stripe", event.type, error?.message);

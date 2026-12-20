@@ -131,6 +131,39 @@ async function finalizeCoaching(base44, pending, session) {
   return { status: "paid", kind: "coaching", order: record };
 }
 
+// Remboursement intégral reçu par webhook : l'accès payé est retiré.
+// Un remboursement partiel ne retire rien. Rejouer l'événement ne change rien de plus.
+export async function revokeForCharge(base44, charge) {
+  if (!charge || charge.refunded !== true) return { status: "partial" };
+  const intent =
+    typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id || "";
+  if (!intent) return { status: "not_found" };
+
+  const purchases = asArray(
+    await base44.entities.ProgramPurchase.filter({ payment_id: intent }, { limit: 20 }),
+  );
+  for (const purchase of purchases) {
+    if (purchase.status !== "paid") continue;
+    await base44.entities.ProgramPurchase.update(purchase.id, {
+      status: "cancelled",
+      notes: [purchase.notes, `Remboursé le ${new Date().toISOString().slice(0, 10)}`]
+        .filter(Boolean)
+        .join(" · "),
+    });
+  }
+
+  const bookings = asArray(await base44.entities.Booking.filter({ payment_id: intent }, { limit: 20 }));
+  for (const booking of bookings) {
+    if (booking.payment_status !== "paid") continue;
+    await base44.entities.Booking.update(booking.id, {
+      payment_status: "pending",
+      status: "cancelled",
+    });
+  }
+
+  return { status: "revoked", purchases: purchases.length, bookings: bookings.length };
+}
+
 // Renouvellements, pauses et résiliations reçus par webhook.
 export async function syncSubscription(base44, subscription) {
   if (!subscription?.id) return null;
