@@ -3,6 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/lib/AuthContext";
 import { createBooking, getAvailability } from "@/lib/server-fns";
 import SessionPayment from "@/components/booking/SessionPayment";
+import FormulaDetails from "@/components/home/FormulaDetails";
+import FormulaCheckout from "@/components/home/FormulaCheckout";
 import { SESSION_TYPES } from "@/lib/site-data";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatSlotDate, formatSlotDateShort } from "@/lib/booking-slots";
@@ -25,6 +27,8 @@ export default function BookingWizard({ initialType }) {
   const [error, setError] = useState("");
   const [confirmed, setConfirmed] = useState(null);
   const [payLater, setPayLater] = useState(false);
+  const [formulasOpen, setFormulasOpen] = useState(false);
+  const [selectedFormula, setSelectedFormula] = useState(null);
 
   const type = SESSION_TYPES.find((t) => t.id === typeId) || SESSION_TYPES[0];
 
@@ -172,6 +176,27 @@ export default function BookingWizard({ initialType }) {
           <div>
             <h2 className="font-display text-xl uppercase leading-tight text-ink">Quel type de séance ?</h2>
             <div className="mt-4 grid gap-2.5">
+              <button
+                type="button"
+                onClick={() => setFormulasOpen(true)}
+                className="flex items-start justify-between gap-4 rounded-sm border border-pulse/50 bg-mist/30 p-4 text-left transition-colors hover:border-pulse"
+              >
+                <span>
+                  <span className="block font-display text-base uppercase text-ink">Coaching personnalisé</span>
+                  <span className="mt-1 block text-[13px] leading-relaxed text-ink/60">
+                    Programme sur mesure et suivi mensuel, à distance.
+                  </span>
+                  <span className="mt-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-steel">
+                    Abonnement mensuel · sans créneau
+                  </span>
+                </span>
+                <span className="shrink-0 text-right">
+                  <span className="block font-display text-base text-pulse">dès 150 €</span>
+                  <span className="mt-0.5 block font-mono text-[9px] uppercase tracking-[0.14em] text-steel">
+                    / mois
+                  </span>
+                </span>
+              </button>
               {SESSION_TYPES.map((item) => (
                 <button
                   key={item.id}
@@ -201,6 +226,15 @@ export default function BookingWizard({ initialType }) {
             >
               Choisir un créneau
             </button>
+            <FormulaDetails
+              open={formulasOpen}
+              onOpenChange={setFormulasOpen}
+              onSelect={(formula) => {
+                setFormulasOpen(false);
+                setSelectedFormula(formula);
+              }}
+            />
+            <FormulaCheckout formula={selectedFormula} onClose={() => setSelectedFormula(null)} />
           </div>
         ) : null}
 
