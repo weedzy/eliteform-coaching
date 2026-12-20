@@ -51,14 +51,16 @@ Ces paramètres viennent du studio de paiement et sont déjà en place.
 ### Mise en service
 
 1. Secrets déjà en place : `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY` et
-   `STRIPE_WEBHOOK_SECRET` (aucune saisie de votre part).
-2. Webhook réel : `https://lean-elite-form-coach.base44.app/api/public-routes/stripe-webhook`
-   (`we_1Uod0UPVYYuOo5HDxJbuxVZX`) — événements : `checkout.session.completed`,
+   `STRIPE_WEBHOOK_SECRET` (aucune saisie de votre part). Les clés en place sont des clés
+   de production (mode réel).
+2. Webhook de production : `https://lean-elite-form-coach.base44.app/api/public-routes/stripe-webhook`
+   (`we_1UoqYQB5FwXh17zQahE5KgNU`) — événements : `checkout.session.completed`,
    `checkout.session.async_payment_succeeded`, `customer.subscription.updated`,
    `customer.subscription.deleted`, `charge.refunded`. Signature vérifiée, requêtes non
    signées refusées (401).
 3. Stripe.js est chargé depuis `https://js.stripe.com/dahlia/stripe.js` (jamais empaqueté).
-4. Carte de test : `4242 4242 4242 4242`, date d'expiration future, CVC quelconque.
+4. Mode réel : tout paiement confirmé est débité. Aucune carte de test ne doit être utilisée
+   sur le site publié.
 
 ### Structure du parcours
 
@@ -75,17 +77,17 @@ Ces paramètres viennent du studio de paiement et sont déjà en place.
 
 ### Étapes restantes
 
-- [ ] **Tester une formule** en mode test : vérifier qu'un abonnement Stripe est bien créé et
-      que la date de fin de période s'affiche (aucun abonnement n'existe encore).
+- [ ] **Tester une formule** avec un vrai paiement : vérifier qu'un abonnement Stripe est bien
+      créé et que la date de fin de période s'affiche (aucun abonnement n'existe encore).
 - [ ] **Livraison d'un abonnement si l'onglet est fermé** : réconcilier les commandes
       `kind: "coaching"` en attente à l'ouverture de l'espace.
 - [ ] **Risque de double paiement** : la page programme ne réconcilie pas avant d'afficher
       « Payer ».
-- [ ] **Achats de test et accès réels** partagent la même base : purger les commandes de test
-      avant le passage en live.
+- [ ] **Commandes de test héritées** : vérifier dans `PendingCheckout` qu'aucune commande
+      de l'ancien bac à sable ne subsiste en base de production.
 - [ ] **Taxe automatique** désactivée (adresse de siège fiscal à renseigner chez Stripe avant
       de l'activer).
-- [ ] Passer le compte Stripe en live depuis Dashboard → Integrations pour encaisser réellement.
+- [x] Compte Stripe en mode réel, paiements par carte et virements activés.
 
 ### Ressources
 
