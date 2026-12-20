@@ -15,7 +15,7 @@ export default function Coach() {
           <div className="relative aspect-[3/4] overflow-hidden bg-mist">
             <Image
               src={IMAGES.coach}
-              alt="Portrait du coach dans le studio d’entraînement"
+              alt="Portrait de Yann, coach, dans le studio d’entraînement"
               className="h-full w-full"
               fittingType="fill"
               focalPointY={0.35}
@@ -26,7 +26,7 @@ export default function Coach() {
             <div>
               <div className="flex items-center gap-3">
                 <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-pulse">05</span>
-                <span className="kicker">Le coach</span>
+                <span className="kicker">Le coach · Yann</span>
               </div>
               <h2 className="mt-5 font-display text-[clamp(1.8rem,4vw,3rem)] uppercase leading-[0.95] text-ink">
                 Le corps n’est pas une machine.<br />
@@ -34,8 +34,8 @@ export default function Coach() {
               </h2>
               <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-ink/65">
                 <p>
-                  Douze ans que je passe mes journées à côté d’une barre : d’abord en club d’athlétisme, puis en
-                  préparation physique individuelle, en présentiel à Paris et à distance.
+                  Je m’appelle Yann. Douze ans que je passe mes journées à côté d’une barre : d’abord en club
+                  d’athlétisme, puis en préparation physique individuelle, en présentiel à Paris et à distance.
                 </p>
                 <p>
                   Ma conviction n’a pas bougé. La plupart des abandons ne viennent pas d’un manque de volonté, mais d’un

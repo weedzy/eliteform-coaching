@@ -8,13 +8,21 @@ export default function Hero() {
       <Image
         src={IMAGES.hero}
         alt="Athlète en silhouette sur une machine Hammer Strength, enseigne néon rouge dans une salle sombre"
-        className="absolute inset-0 h-full w-full"
+        className="absolute inset-0 h-full w-full md:hidden"
         fittingType="fill"
         focalPointX={0.5}
+        focalPointY={0.45}
+      />
+      <Image
+        src={IMAGES.heroWide}
+        alt="Athlète en silhouette sur une machine Hammer Strength, enseigne néon rouge dans une salle sombre"
+        className="absolute inset-0 hidden h-full w-full md:block"
+        fittingType="fill"
+        focalPointX={0.55}
         focalPointY={0.5}
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-background/30" />
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/25 to-background/60" />
+      <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/70 to-background/15" />
+      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/10 to-background/45" />
 
       <div className="shell relative flex min-h-[calc(100svh-4rem)] flex-col justify-between pb-10 pt-14 md:pt-20">
         <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.26em] text-ink/60 md:text-[11px]">

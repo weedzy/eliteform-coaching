@@ -11,6 +11,7 @@ export const BRAND = {
 
 export const IMAGES = {
   hero: "https://media.base44.com/images/public/6b274357c82efe84593334f7/1c2baf0ae5c6551dffb30754871aa2e6_coaching-page1.jpg",
+  heroWide: "https://media.base44.com/images/public/6b274357c82efe84593334f7/11b1819f50ea60a35e8c711fb1031836_coaching-bandeau.jpg",
   coach: "https://media.base44.com/images/public/6b274357c82efe84593334f7/5c2ab9ef2d0581276155d10487685c58_generated_8e6c34bd.png",
   barbell: "https://media.base44.com/images/public/6b274357c82efe84593334f7/bccf1c0583ffb0e295bfbbb4faa323bb_generated_2d0e4f83.png",
   studio:
