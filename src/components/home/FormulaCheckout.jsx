@@ -1,60 +1,13 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { createCoachingCheckout } from "@/lib/server-fns";
 import { formatEuros } from "@/lib/coaching-formulas";
+import CheckoutButton from "@/components/payments/CheckoutButton";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export default function FormulaCheckout({ formula, onClose }) {
-  const [container, setContainer] = useState(null);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   const createCheckoutFn = useServerFn(createCoachingCheckout);
-  const navigate = useNavigate();
   const { isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
-
-  useEffect(() => {
-    setError("");
-    setNotice("");
-  }, [formula?.id]);
-
-  useEffect(() => {
-    if (!container || !formula || !isAuthenticated) return;
-
-    let alive = true;
-    let mount = null;
-
-    (async () => {
-      const handle = await base44.payments.mountCheckout(
-        container,
-        {
-          provider: "paypal",
-          currency: "eur",
-          intent: "subscription",
-          createCheckout: () => createCheckoutFn({ data: { formula_id: formula.id } }),
-        },
-        {
-          onComplete: ({ checkout_id }) => {
-            if (checkout_id) navigate({ to: "/paiement-confirme", search: { checkout_id } });
-          },
-          onCancel: () => setNotice("Paiement annulé. Vous pouvez reprendre quand vous voulez."),
-          onError: () => setError("Le paiement n’a pas abouti. Réessayez."),
-        },
-      );
-
-      if (alive) mount = handle;
-      else handle?.destroy?.();
-    })().catch(() => {
-      if (alive) setError("Le paiement n’a pas pu être chargé. Rechargez la page.");
-    });
-
-    return () => {
-      alive = false;
-      mount?.destroy?.();
-    };
-  }, [container, formula?.id, isAuthenticated]);
 
   return (
     <Dialog open={Boolean(formula)} onOpenChange={(next) => !next && onClose()}>
@@ -89,17 +42,18 @@ export default function FormulaCheckout({ formula, onClose }) {
           </div>
         ) : null}
 
-        {isAuthenticated ? (
+        {isAuthenticated && formula ? (
           <>
-            <div ref={setContainer} className="min-h-[52px]" />
+            <CheckoutButton
+              key={formula.id}
+              label={`Payer ${formatEuros(formula.price_cents)} / mois par carte`}
+              onCreate={() => createCheckoutFn({ data: { formula_id: formula.id } })}
+            />
             <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-steel">
-              Carte bancaire ou compte PayPal · paiement sécurisé
+              Carte bancaire · abonnement mensuel sécurisé
             </p>
           </>
         ) : null}
-
-        {notice ? <p className="text-[13px] leading-relaxed text-ink/60">{notice}</p> : null}
-        {error ? <p className="text-[13px] text-destructive">{error}</p> : null}
       </DialogContent>
     </Dialog>
   );

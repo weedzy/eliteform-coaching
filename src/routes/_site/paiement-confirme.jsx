@@ -7,6 +7,7 @@ import { finalizePurchase } from "@/lib/server-fns";
 export const Route = createFileRoute("/_site/paiement-confirme")({
   validateSearch: (search) => ({
     checkout_id: typeof search?.checkout_id === "string" ? search.checkout_id : undefined,
+    session_id: typeof search?.session_id === "string" ? search.session_id : undefined,
   }),
   head: () => ({ meta: [{ title: "Paiement — ÉLAN" }] }),
   component: PaymentConfirmation,
@@ -21,16 +22,18 @@ const TITLES = {
 };
 
 function PaymentConfirmation() {
-  const { checkout_id } = Route.useSearch();
+  // Stripe renvoie l'identifiant du paiement dans `session_id`.
+  const { checkout_id, session_id } = Route.useSearch();
+  const checkoutId = checkout_id || session_id;
   const [result, setResult] = useState({ status: "loading" });
 
   useEffect(() => {
-    if (!checkout_id) {
+    if (!checkoutId) {
       setResult({ status: "not_found" });
       return;
     }
     let alive = true;
-    finalizePurchase({ data: { checkout_id } })
+    finalizePurchase({ data: { checkout_id: checkoutId } })
       .then((response) => {
         if (alive) setResult(response ?? { status: "error" });
       })
@@ -40,7 +43,7 @@ function PaymentConfirmation() {
     return () => {
       alive = false;
     };
-  }, [checkout_id]);
+  }, [checkoutId]);
 
   const paid = result.status === "paid";
   const isSession = result.kind === "session";
@@ -60,7 +63,7 @@ function PaymentConfirmation() {
 
         {result.status === "loading" ? (
           <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-ink/60">
-            Nous vérifions votre règlement auprès de PayPal.
+            Nous vérifions votre règlement auprès de notre prestataire de paiement.
           </p>
         ) : null}
 
@@ -120,7 +123,7 @@ function PaymentConfirmation() {
         {result.status === "pending" ? (
           <>
             <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-ink/65">
-              PayPal n’a pas encore confirmé le règlement. Votre commande apparaîtra dans votre espace dès réception de
+              Le règlement n’a pas encore été confirmé. Votre commande apparaîtra dans votre espace dès réception de
               la confirmation, sans nouvelle action de votre part.
             </p>
             <Link
@@ -136,7 +139,7 @@ function PaymentConfirmation() {
           <>
             <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-ink/65">
               Aucun règlement confirmé ne correspond à cette page. Si vous venez de payer, ouvrez votre espace : la
-              commande y apparaîtra dès confirmation par PayPal.
+              commande y apparaîtra dès confirmation du paiement.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link

@@ -295,7 +295,7 @@ export const createProgramCheckout = createServerFn({ method: "POST" })
       items: [{ name: program.name, amount, quantity: 1 }],
       currency: PROGRAM_CURRENCY,
       success_path: "/paiement-confirme",
-      presentation: "embedded",
+      presentation: "redirect",
     });
 
     const checkoutId = checkout?.checkout_id || checkout?.id;
@@ -332,7 +332,7 @@ export const createSessionCheckout = createServerFn({ method: "POST" })
       items: [{ name: label, amount, quantity: 1 }],
       currency: PROGRAM_CURRENCY,
       success_path: "/paiement-confirme",
-      presentation: "embedded",
+      presentation: "redirect",
     });
 
     const checkoutId = checkout?.checkout_id || checkout?.id;
@@ -384,7 +384,7 @@ export const createCoachingCheckout = createServerFn({ method: "POST" })
       ],
       currency: PROGRAM_CURRENCY,
       success_path: "/paiement-confirme",
-      presentation: "embedded",
+      presentation: "redirect",
     });
 
     const checkoutId = checkout?.checkout_id || checkout?.id;
@@ -452,7 +452,7 @@ export const cancelMyCoaching = createServerFn({ method: "POST" })
     const base44 = context.getBase44();
     const plan = await base44.entities.CoachingSubscription.get(data.id);
     if (plan.buyer_user_id !== context.user.id) throw new Error("Cet abonnement ne vous appartient pas.");
-    if (!plan.subscription_id) throw new Error("Abonnement introuvable chez PayPal.");
+    if (!plan.subscription_id) throw new Error("Abonnement introuvable auprès du prestataire de paiement.");
 
     await base44.asServiceRole.payments.cancelSubscription(plan.subscription_id);
 

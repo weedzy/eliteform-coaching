@@ -162,7 +162,7 @@ export default function CoachingPricing() {
             ))}
           </div>
           <p className="mt-3 font-heading text-[10px] font-bold uppercase tracking-[0.2em] text-steel">
-            Clique sur une formule pour régler par carte bancaire ou PayPal
+            Clique sur une formule pour régler par carte bancaire
           </p>
         </div>
 

@@ -1,18 +1,14 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { createProgramCheckout, hasPurchasedProgram } from "@/lib/server-fns";
+import CheckoutButton from "@/components/payments/CheckoutButton";
 
 export default function BuyProgram({ program }) {
   const { isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
-  const navigate = useNavigate();
-  const containerRef = useRef(null);
   const createCheckoutFn = useServerFn(createProgramCheckout);
   const checkOwnedFn = useServerFn(hasPurchasedProgram);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   const [owned, setOwned] = useState(false);
   const [checking, setChecking] = useState(true);
 
@@ -35,42 +31,6 @@ export default function BuyProgram({ program }) {
       alive = false;
     };
   }, [isAuthenticated, isLoadingAuth, program.id]);
-
-  useEffect(() => {
-    if (isLoadingAuth || !isAuthenticated || checking || owned || !containerRef.current) return;
-
-    let alive = true;
-    let mount = null;
-
-    (async () => {
-      const handle = await base44.payments.mountCheckout(
-        containerRef.current,
-        {
-          provider: "paypal",
-          currency: "eur",
-          intent: "capture",
-          createCheckout: () => createCheckoutFn({ data: { program_id: program.id } }),
-        },
-        {
-          onComplete: ({ checkout_id }) => {
-            if (checkout_id) navigate({ to: "/paiement-confirme", search: { checkout_id } });
-          },
-          onCancel: () => setNotice("Paiement annulé. Vous pouvez réessayer quand vous voulez."),
-          onError: () => setError("Le paiement n’a pas abouti. Réessayez."),
-        },
-      );
-
-      if (alive) mount = handle;
-      else handle?.destroy?.();
-    })().catch(() => {
-      if (alive) setError("Le paiement n’a pas pu être chargé. Rechargez la page.");
-    });
-
-    return () => {
-      alive = false;
-      mount?.destroy?.();
-    };
-  }, [isAuthenticated, isLoadingAuth, checking, owned, program.id]);
 
   if (!isLoadingAuth && !isAuthenticated) {
     return (
@@ -111,12 +71,13 @@ export default function BuyProgram({ program }) {
 
   return (
     <div className="mt-6">
-      <div ref={containerRef} className="min-h-[48px]" />
+      <CheckoutButton
+        label={`Payer ${program.price} € par carte bancaire`}
+        onCreate={() => createCheckoutFn({ data: { program_id: program.id } })}
+      />
       <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-steel">
-        Paiement sécurisé par PayPal · accès immédiat
+        Paiement sécurisé par carte bancaire · accès immédiat
       </p>
-      {notice ? <p className="mt-3 text-[13px] leading-relaxed text-ink/60">{notice}</p> : null}
-      {error ? <p className="mt-3 text-[13px] text-destructive">{error}</p> : null}
     </div>
   );
 }
