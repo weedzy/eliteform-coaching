@@ -14,9 +14,9 @@ import { safeReturnTo } from "@/lib/authReturnTo";
 
 // The server holds each new code to an address for a minute, doubling per send, up to the code's 10 minutes.
 const FIRST_RESEND_SECONDS = 60;
-const INVALID_CODE = "That code didn't work. Check it, or get a new one.";
-const TOO_MANY_ATTEMPTS = "Too many attempts. Wait a minute and try again.";
-const CODE_REFUSED = "This email can't sign in with a code. Use single sign-on if your organization has it, or contact the app admin.";
+const INVALID_CODE = "Ce code n’a pas fonctionné. Vérifiez-le ou demandez-en un nouveau.";
+const TOO_MANY_ATTEMPTS = "Trop de tentatives. Patientez une minute puis réessayez.";
+const CODE_REFUSED = "Cette adresse ne peut pas se connecter avec un code. Utilisez la connexion de votre organisation si elle en dispose, ou contactez l’administrateur du site.";
 
 function codeFailure(err, fallback) {
   if (err.status === 429) return TOO_MANY_ATTEMPTS;
@@ -40,7 +40,7 @@ async function post(path, body) {
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const error = new Error(result.error?.message || result.detail || "Something went wrong. Try again.");
+    const error = new Error(result.error?.message || result.detail || "Une erreur est survenue. Réessayez.");
     error.status = response.status;
     throw error;
   }
@@ -87,7 +87,7 @@ export function LoginPage() {
       // A hard redirect: the app re-initializes with the new session.
       window.location.href = returnTo;
     } catch (err) {
-      setError(err.message || "Invalid email or password");
+      setError(err.message || "Adresse e-mail ou mot de passe incorrect.");
       setBusy(false);
     }
   }
@@ -95,7 +95,7 @@ export function LoginPage() {
   async function sendCode(e) {
     e?.preventDefault();
     if (!email) {
-      setError("Enter your email to get a sign-in code");
+      setError("Indiquez votre adresse e-mail pour recevoir un code de connexion.");
       return;
     }
     setError("");
@@ -111,7 +111,7 @@ export function LoginPage() {
       sendsTo.current[email] = sends + 1;
       setCooldown(Math.min(FIRST_RESEND_SECONDS * 2 ** sends, 600));
     } catch (err) {
-      setError(err.status === 400 ? "We can't send a code to this address. Check it and try again." : codeFailure(err, "We couldn't send the code. Try again."));
+      setError(err.status === 400 ? "Impossible d’envoyer un code à cette adresse. Vérifiez-la et réessayez." : codeFailure(err, "Le code n’a pas pu être envoyé. Réessayez."));
     } finally {
       setSending(false);
     }
@@ -142,8 +142,8 @@ export function LoginPage() {
       setStep("access_requested");
       setBusy(false);
     } catch (err) {
-      if (token) setError("Something went wrong. Try again.");
-      else setError(err.status === 400 ? INVALID_CODE : codeFailure(err, "Something went wrong. Try again."));
+      if (token) setError("Une erreur est survenue. Réessayez.");
+      else setError(err.status === 400 ? INVALID_CODE : codeFailure(err, "Une erreur est survenue. Réessayez."));
       setBusy(false);
     }
   }
@@ -158,7 +158,7 @@ export function LoginPage() {
   if (!appInfo) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" aria-label="Loading" />
+        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" aria-label="Chargement" />
       </div>
     );
   }
@@ -168,9 +168,9 @@ export function LoginPage() {
 
   if (step === "access_requested") {
     return (
-      <AuthLayout icon={Mail} title="Access requested" subtitle={<>We'll email <bdi className="break-words">{email}</bdi> when the app owner approves it.</>}>
+      <AuthLayout icon={Mail} title="Demande d’accès envoyée" subtitle={<>Nous vous écrirons à <bdi className="break-words">{email}</bdi> dès que le propriétaire du site l’aura validée.</>}>
         <button type="button" onClick={backToLogin} className="block w-full text-center text-sm font-medium text-primary hover:underline">
-          Back to sign in
+          Revenir à la connexion
         </button>
       </AuthLayout>
     );
@@ -178,33 +178,33 @@ export function LoginPage() {
 
   if (step === "code") {
     return (
-      <AuthLayout icon={Mail} title="Check your email" subtitle={<>Enter the 6-digit code we sent to <bdi className="break-words">{email}</bdi>.</>}>
+      <AuthLayout icon={Mail} title="Vérifiez vos e-mails" subtitle={<>Saisissez le code à 6 chiffres envoyé à <bdi className="break-words">{email}</bdi>.</>}>
         <AuthError>{error}</AuthError>
         <div className="space-y-4 session-record-block">
           <CodeField id="login-code" value={code} onChange={setCode} onComplete={verifyCode} />
           <Button className="h-12 w-full font-medium" disabled={busy || code.length < 6} onClick={() => verifyCode()}>
             {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
-            {busy ? "Signing in..." : "Sign in"}
+            {busy ? "Connexion..." : "Se connecter"}
           </Button>
           <div className="space-y-1 text-center text-sm text-muted-foreground">
             <p>
-              Didn't get the code?{" "}
+              Code non reçu ?{" "}
               {cooldown > 0 ? (
-                <span>Send a new code in {formatWait(cooldown)}</span>
+                <span>Nouveau code dans {formatWait(cooldown)}</span>
               ) : (
                 <button type="button" disabled={sending} onClick={sendCode} className="font-semibold text-foreground hover:underline disabled:opacity-50">
-                  Send a new code
+                  Envoyer un nouveau code
                 </button>
               )}
             </p>
-            <p role="status">{codeResent && "We sent a new code. It can take a minute to arrive."}</p>
+            <p role="status">{codeResent && "Nouveau code envoyé. Il peut mettre une minute à arriver."}</p>
           </div>
           <button type="button" onClick={backToLogin} className="block w-full text-center text-sm font-medium text-primary hover:underline">
-            Use a different email
-          </button>
+            Utiliser une autre adresse
+            </button>
           {passwordEnabled && (
             <button type="button" onClick={() => { backToLogin(); setUsePassword(true); }} className="block w-full text-center text-sm font-medium text-primary hover:underline">
-              Sign in with a password
+              Se connecter avec un mot de passe
             </button>
           )}
         </div>
@@ -214,7 +214,7 @@ export function LoginPage() {
 
   if (emailCodeEnabled && !usePassword) {
     return (
-      <AuthLayout icon={LogIn} title="Welcome" subtitle="Sign in or create your account">
+      <AuthLayout icon={LogIn} title="Bienvenue" subtitle="Connectez-vous ou créez votre compte">
         {authConfig?.enable_google_login && (
           <>
             <GoogleButton returnTo={returnTo} onError={setError} />
@@ -224,29 +224,29 @@ export function LoginPage() {
         <AuthError>{error}</AuthError>
         <form onSubmit={sendCode} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="login-email">Email</Label>
+            <Label htmlFor="login-email">Adresse e-mail</Label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-              <Input id="login-email" type="email" autoComplete="username email" autoFocus placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 pl-10" required />
+              <Input id="login-email" type="email" autoComplete="username email" autoFocus placeholder="vous@exemple.com" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 pl-10" required />
             </div>
           </div>
-          <SubmitButton busy={sending} busyLabel="Sending...">
-            Continue
+          <SubmitButton busy={sending} busyLabel="Envoi...">
+            Continuer
           </SubmitButton>
           <p className="text-center text-sm text-muted-foreground">
-            We'll email you a 6-digit code to sign in or create your account. No password needed.
+            Nous vous envoyons un code à 6 chiffres par e-mail pour vous connecter ou créer votre compte. Aucun mot de passe nécessaire.
           </p>
           {passwordEnabled && (
             <button type="button" onClick={() => { setError(""); setUsePassword(true); }} className="block w-full text-center text-sm font-medium text-primary hover:underline">
-              Sign in with a password
+              Se connecter avec un mot de passe
             </button>
           )}
         </form>
         {passwordEnabled && (
           <p className="mt-6 text-center text-sm text-muted-foreground">
-            Don't have an account?{" "}
+            Pas encore de compte ?{" "}
             <AuthLink to="/register" returnTo={returnTo}>
-              Create one
+              Créer un compte
             </AuthLink>
           </p>
         )}
@@ -255,23 +255,23 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout icon={LogIn} title="Welcome back" subtitle="Log in to your account">
+    <AuthLayout icon={LogIn} title="Bon retour" subtitle="Connectez-vous à votre compte">
       <GoogleButton returnTo={returnTo} onError={setError} />
       <OrDivider />
       <AuthError>{error}</AuthError>
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="login-email">Email</Label>
+          <Label htmlFor="login-email">Adresse e-mail</Label>
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input id="login-email" type="email" autoComplete="email" autoFocus placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 pl-10" required />
+            <Input id="login-email" type="email" autoComplete="email" autoFocus placeholder="vous@exemple.com" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 pl-10" required />
           </div>
         </div>
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <Label htmlFor="login-password">Password</Label>
+            <Label htmlFor="login-password">Mot de passe</Label>
             <AuthLink to="/forgot-password" returnTo={returnTo} className="text-xs text-primary hover:underline">
-              Forgot password?
+              Mot de passe oublié ?
             </AuthLink>
           </div>
           <div className="relative">
@@ -279,21 +279,21 @@ export function LoginPage() {
             <Input id="login-password" type="password" autoComplete="current-password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 pl-10" required />
           </div>
         </div>
-        <SubmitButton busy={busy} busyLabel="Logging in...">
-          Log in
+        <SubmitButton busy={busy} busyLabel="Connexion...">
+          Se connecter
         </SubmitButton>
         {emailCodeEnabled && (
           <button type="button" onClick={() => { setError(""); setUsePassword(false); }} className="block w-full text-center text-sm font-medium text-primary hover:underline">
-            Email me a sign-in code instead
+            Recevoir plutôt un code par e-mail
           </button>
         )}
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Don't have an account?{" "}
+        Pas encore de compte ?{" "}
         <AuthLink to="/register" returnTo={returnTo}>
-          Create one
+          Créer un compte
         </AuthLink>
       </p>
-    </AuthLayout>
-  );
-}
+      </AuthLayout>
+      );
+      }
