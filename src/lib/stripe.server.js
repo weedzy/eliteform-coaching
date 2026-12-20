@@ -1,4 +1,5 @@
 import { secrets } from "base44:runtime";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 const API_BASE = "https://api.stripe.com/v1";
@@ -26,6 +27,20 @@ export function getPublishableKey() {
 export function getWebhookSecret() {
   return secrets.get("STRIPE_WEBHOOK_SECRET") || "";
 }
+
+// Adresse publique de l'application, posée par la plateforme sur chaque requête.
+// Le retour après paiement doit pointer dessus, jamais sur l'adresse interne du serveur.
+export function appOrigin() {
+  const origin = String(getRequestHeader("Base44-Api-Url") || "").trim().replace(/\/+$/, "");
+  if (!origin) {
+    console.error("En-tête Base44-Api-Url absent : paiement interrompu avant création.");
+    throw new Error("Le paiement n’a pas pu être ouvert. Réessayez dans un instant.");
+  }
+  return origin;
+}
+
+export const checkoutReturnUrl = () =>
+  `${appOrigin()}/paiement-confirme?session_id={CHECKOUT_SESSION_ID}`;
 
 export async function stripeRequest(path, { method = "POST", params, idempotencyKey } = {}) {
   const headers = {
@@ -67,6 +82,8 @@ export function buildCheckoutSessionParams({ label, amountCents, kind, buyerEmai
   const params = new URLSearchParams();
   params.set("ui_mode", "form");
   params.set("mode", recurring ? "subscription" : "payment");
+  // Obligatoire pour le formulaire de paiement intégré : sans elle Stripe refuse la session.
+  params.set("return_url", checkoutReturnUrl());
   params.set("billing_address_collection", "auto");
   params.set("phone_number_collection[enabled]", "false");
   params.set("submit_type", "auto");
