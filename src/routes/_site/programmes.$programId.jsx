@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Image } from "@/components/ui/image";
 import BuyProgram from "@/components/programs/BuyProgram";
 import BackButton from "@/components/site/BackButton";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getProgram } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/_site/programmes/$programId")({
@@ -65,36 +65,41 @@ function ProgramPage() {
             ))}
           </div>
 
-          <Accordion type="single" collapsible defaultValue="program" className="mt-5 border-t border-line">
-            <AccordionItem value="program" className="border-b border-line">
-              <AccordionTrigger className="py-3.5 text-left font-display text-[15px] uppercase text-ink hover:no-underline">
+          <Tabs defaultValue="program" className="mt-5">
+            <TabsList className="h-auto w-full justify-start rounded-md bg-mist p-1">
+              <TabsTrigger
+                value="program"
+                className="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-steel data-[state=active]:bg-paper data-[state=active]:text-ink"
+              >
                 Le programme
-              </AccordionTrigger>
-              <AccordionContent className="pb-4">
-                <p className="max-w-2xl text-[15px] leading-relaxed text-ink/65">{program.description}</p>
-              </AccordionContent>
-            </AccordionItem>
-            {program.includes?.length ? (
-              <AccordionItem value="includes" className="border-b border-line">
-                <AccordionTrigger className="py-3.5 text-left font-display text-[15px] uppercase text-ink hover:no-underline">
+              </TabsTrigger>
+              {program.includes?.length ? (
+                <TabsTrigger
+                  value="includes"
+                  className="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-steel data-[state=active]:bg-paper data-[state=active]:text-ink"
+                >
                   Ce qui est inclus
-                </AccordionTrigger>
-                <AccordionContent className="pb-4">
-                  <ul className="grid gap-1.5 sm:grid-cols-2">
-                    {program.includes.map((item) => (
-                      <li
-                        key={item}
-                        className="flex gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink/60"
-                      >
-                        <span className="text-pulse">—</span>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </AccordionContent>
-              </AccordionItem>
+                </TabsTrigger>
+              ) : null}
+            </TabsList>
+
+            <TabsContent value="program" className="mt-3">
+              <p className="max-w-2xl text-[15px] leading-relaxed text-ink/65">{program.description}</p>
+            </TabsContent>
+
+            {program.includes?.length ? (
+              <TabsContent value="includes" className="mt-3">
+                <ul className="grid gap-1.5 sm:grid-cols-2">
+                  {program.includes.map((item) => (
+                    <li key={item} className="flex gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink/60">
+                      <span className="text-pulse">—</span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </TabsContent>
             ) : null}
-          </Accordion>
+          </Tabs>
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
