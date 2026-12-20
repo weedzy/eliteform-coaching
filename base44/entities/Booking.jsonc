@@ -61,7 +61,7 @@
         "green"
       ],
       "default": "pending",
-      "description": "S\u00e9ance offerte, \u00e0 r\u00e9gler ou r\u00e9gl\u00e9e"
+      "description": "S\u00e9ance offerte, \u00e0 r\u00e9gler ou r\u00e9gl\u00e9e \u2014 modifiable uniquement c\u00f4t\u00e9 serveur"
     },
     "checkout_id": {
       "type": "string",
@@ -90,7 +90,9 @@
   ],
   "rls": {
     "create": {
-      "created_by_id": "{{user.id}}"
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "read": {
       "$or": [
@@ -105,16 +107,9 @@
       ]
     },
     "update": {
-      "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "delete": {
       "user_condition": {

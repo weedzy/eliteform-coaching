@@ -20,7 +20,7 @@ const asArray = (res) => (Array.isArray(res) ? res : res?.items ?? []);
 
 // Un paiement déjà ouvert chez Stripe est réutilisé tel quel : deux clics ne peuvent
 // donc pas donner deux prélèvements pour le même achat.
-async function openCheckout(base44, query) {
+async function openCheckout(base44, query, expectedAmountCents) {
   const pendings = asArray(
     await base44.asServiceRole.entities.PendingCheckout.filter(query, { sort: "-created_date", limit: 5 }),
   );
@@ -28,7 +28,13 @@ async function openCheckout(base44, query) {
     if (!pending.checkout_id) continue;
     try {
       const session = await getCheckoutSession(pending.checkout_id);
-      if (session?.status === "open" && session?.client_secret) {
+      // Une session déjà ouverte n'est réutilisée que si son montant correspond
+      // au tarif serveur attendu.
+      if (
+        session?.status === "open" &&
+        session?.client_secret &&
+        (expectedAmountCents == null || Number(session.amount_total) === Number(expectedAmountCents))
+      ) {
         return { checkout_id: session.id, client_secret: session.client_secret };
       }
     } catch (error) {
@@ -103,7 +109,10 @@ export const createBooking = createServerFn({ method: "POST" })
     const existing = await base44.asServiceRole.entities.Booking.filter(slotQuery, { limit: 1 });
     if (asArray(existing).length) throw new Error("Ce créneau vient d'être réservé, choisissez-en un autre.");
 
-    const booking = await base44.entities.Booking.create({
+    // Création côté serveur : le prix, le statut de paiement et le propriétaire
+    // ne peuvent pas être fournis par le navigateur.
+    const booking = await base44.asServiceRole.entities.Booking.create({
+      created_by_id: context.user.id,
       session_type: type.id,
       session_name: type.name,
       duration_min: type.duration,
@@ -190,7 +199,7 @@ export const cancelBooking = createServerFn({ method: "POST" })
     if (booking.created_by_id !== context.user.id && context.user.role !== "admin") {
       throw new Error("Vous ne pouvez pas annuler cette séance.");
     }
-    return await base44.entities.Booking.update(data.id, { status: "cancelled" });
+    return await base44.asServiceRole.entities.Booking.update(data.id, { status: "cancelled" });
   });
 
 const PROGRAM_CURRENCY = "eur";
@@ -219,15 +228,19 @@ export const createProgramCheckout = createServerFn({ method: "POST" })
       throw new Error("Vous avez déjà acheté ce programme.");
     }
 
-    const opened = await openCheckout(base44, {
-      kind: "program",
-      program_id: program.id,
-      buyer_user_id: context.user.id,
-    });
-    if (opened) return opened;
-
     const amount = Math.round(Number(program.price) * 100);
     if (!Number.isFinite(amount) || amount <= 0) throw new Error("Prix du programme invalide.");
+
+    const opened = await openCheckout(
+      base44,
+      {
+        kind: "program",
+        program_id: program.id,
+        buyer_user_id: context.user.id,
+      },
+      amount,
+    );
+    if (opened) return opened;
 
     const session = await createCheckoutSession(
       buildCheckoutSessionParams({
@@ -262,11 +275,19 @@ export const createSessionCheckout = createServerFn({ method: "POST" })
     if (booking.status !== "confirmed") throw new Error("Cette séance est annulée.");
     if (booking.payment_status === "paid") throw new Error("Cette séance est déjà réglée.");
 
-    const opened = await openCheckout(base44, { kind: "session", booking_id: booking.id });
-    if (opened) return opened;
-
-    const amount = Math.round(Number(booking.price) * 100);
+    // Le montant vient du tarif serveur de la séance, jamais du prix stocké
+    // sur la réservation (que l'acheteur ne peut plus modifier, mais qui a pu
+    // l'être avant ce correctif).
+    const sessionType = SESSION_TYPES.find((t) => t.id === booking.session_type);
+    if (!sessionType) throw new Error("Type de séance inconnu.");
+    const amount = Math.round(Number(sessionType.price) * 100);
     if (!Number.isFinite(amount) || amount <= 0) throw new Error("Cette séance ne demande pas de paiement.");
+    if (Number(booking.price) !== Number(sessionType.price)) {
+      await base44.asServiceRole.entities.Booking.update(booking.id, { price: sessionType.price });
+    }
+
+    const opened = await openCheckout(base44, { kind: "session", booking_id: booking.id }, amount);
+    if (opened) return opened;
 
     const label = `${booking.session_name} — ${booking.slot_date} ${booking.slot_time}`;
     const session = await createCheckoutSession(
@@ -313,11 +334,15 @@ export const createCoachingCheckout = createServerFn({ method: "POST" })
     )[0];
     if (existing) throw new Error("Vous êtes déjà abonné à cette formule.");
 
-    const opened = await openCheckout(base44, {
-      kind: "coaching",
-      formula_id: formula.id,
-      buyer_user_id: context.user.id,
-    });
+    const opened = await openCheckout(
+      base44,
+      {
+        kind: "coaching",
+        formula_id: formula.id,
+        buyer_user_id: context.user.id,
+      },
+      formula.price_cents,
+    );
     if (opened) return opened;
 
     const session = await createCheckoutSession(
