@@ -33,6 +33,7 @@ function HomePage() {
     <>
       <Hero />
       <CoachingPricing />
+      <ProgramsTeaser programs={programs} />
 
       <section className="border-b border-line bg-mist">
         <div className="shell grid gap-4 py-8 md:grid-cols-[auto_1fr] md:items-baseline md:gap-10 md:py-9">
@@ -54,7 +55,6 @@ function HomePage() {
       <Method />
       <Proof />
       <Coach />
-      <ProgramsTeaser programs={programs} />
       <Faq />
       <Contact />
     </>
