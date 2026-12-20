@@ -74,6 +74,14 @@ export default function BuyProgram({ program }) {
       <CheckoutButton
         label={`Payer ${program.price} € par carte bancaire`}
         value={program.price}
+        title={program.name}
+        details={[
+          program.weeks && program.sessions_per_week
+            ? `${program.weeks} semaines · ${program.sessions_per_week} séances par semaine`
+            : "",
+          program.level ? `Niveau ${program.level}` : "",
+          "Programme disponible immédiatement dans votre espace",
+        ]}
         onCreate={() => createCheckoutFn({ data: { program_id: program.id } })}
       />
       <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-steel">

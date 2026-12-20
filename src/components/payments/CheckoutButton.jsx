@@ -2,10 +2,19 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getStripePublishableKey } from "@/lib/server-fns";
 import EmbeddedCheckout from "@/components/payments/EmbeddedCheckout";
+import OrderSummary from "@/components/payments/OrderSummary";
+import { paymentErrorMessage } from "@/lib/payment-errors";
 
 // Ouvre le formulaire de paiement intégré : la commande est créée côté serveur,
-// puis Stripe affiche le formulaire directement dans la page.
-export default function CheckoutButton({ label, onCreate, value, currency = "eur" }) {
+// le récapitulatif s'affiche, puis Stripe prend le relais dans la page.
+export default function CheckoutButton({
+  label,
+  onCreate,
+  value,
+  currency = "eur",
+  title,
+  details = [],
+}) {
   const getKey = useServerFn(getStripePublishableKey);
   const [phase, setPhase] = useState("idle");
   const [clientSecret, setClientSecret] = useState("");
@@ -32,7 +41,9 @@ export default function CheckoutButton({ label, onCreate, value, currency = "eur
         window.gtag("event", "conversion", params);
       }
     } catch (err) {
-      setError(err?.message || "Le paiement n’a pas abouti. Réessayez.");
+      setError(
+        paymentErrorMessage(err, "Le paiement n’a pas pu être ouvert. Réessayez dans un instant."),
+      );
       setPhase("idle");
     }
   };
@@ -55,7 +66,10 @@ export default function CheckoutButton({ label, onCreate, value, currency = "eur
             Fermer
           </button>
         </div>
-        <EmbeddedCheckout clientSecret={clientSecret} publishableKey={publishableKey} />
+        <OrderSummary title={title || label} details={details} amount={value} currency={currency} />
+        <div className="mt-4">
+          <EmbeddedCheckout clientSecret={clientSecret} publishableKey={publishableKey} />
+        </div>
       </div>
     );
   }
@@ -70,7 +84,14 @@ export default function CheckoutButton({ label, onCreate, value, currency = "eur
       >
         {phase === "loading" ? "Préparation du paiement…" : label}
       </button>
-      {error ? <p className="mt-3 text-[13px] text-destructive">{error}</p> : null}
+      {error ? (
+        <div className="mt-3 rounded-md border border-destructive/40 bg-destructive/10 p-3">
+          <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-destructive">
+            Paiement impossible
+          </p>
+          <p className="mt-1 text-[13px] leading-relaxed text-ink/80">{error}</p>
+        </div>
+      ) : null}
     </div>
   );
 }

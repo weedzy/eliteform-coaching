@@ -48,6 +48,11 @@ export default function FormulaCheckout({ formula, onClose }) {
               key={formula.id}
               label={`Payer ${formatEuros(formula.price_cents)} / mois par carte`}
               value={formula.price_cents / 100}
+              title={formula.name}
+              details={[
+                formula.composition,
+                `Facturé ${formatEuros(formula.price_cents)} chaque mois, résiliable à tout moment`,
+              ]}
               onCreate={() => createCheckoutFn({ data: { formula_id: formula.id } })}
             />
             <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-steel">

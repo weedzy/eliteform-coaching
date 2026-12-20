@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { loadStripeJs } from "@/lib/loadStripeJs";
+import { paymentErrorMessage } from "@/lib/payment-errors";
 
 // Reprend les couleurs du site : fond sombre, accent rouge.
 const APPEARANCE = {
@@ -41,7 +42,12 @@ export default function EmbeddedCheckout({ clientSecret, publishableKey }) {
         const actions = await checkout.loadActions();
         if (cancelled) return;
         if (actions.type !== "success") {
-          setError("Le paiement n’est pas disponible pour le moment. Réessayez plus tard.");
+          setError(
+            paymentErrorMessage(
+              actions.error,
+              "Le paiement n’est pas disponible pour le moment. Réessayez dans un instant.",
+            ),
+          );
           setStatus("error");
           return;
         }
@@ -53,14 +59,19 @@ export default function EmbeddedCheckout({ clientSecret, publishableKey }) {
               result?.session?.id || String(clientSecret || "").split("_secret_")[0] || "";
             window.location.assign(`/paiement-confirme?session_id=${encodeURIComponent(sessionId)}`);
           } catch (err) {
-            setError(err?.message || "Le paiement n’a pas abouti. Vérifiez vos informations.");
+            setError(paymentErrorMessage(err));
           }
         });
 
         setStatus("ready");
       } catch (err) {
         if (cancelled) return;
-        setError(err?.message || "Le formulaire de paiement n’a pas pu être chargé.");
+        setError(
+          paymentErrorMessage(
+            err,
+            "Le formulaire de paiement n’a pas pu être chargé. Rechargez la page et réessayez.",
+          ),
+        );
         setStatus("error");
       }
     })();
@@ -83,7 +94,17 @@ export default function EmbeddedCheckout({ clientSecret, publishableKey }) {
         </p>
       ) : null}
       <div ref={containerRef} />
-      {error ? <p className="mt-3 text-[13px] text-destructive">{error}</p> : null}
+      {error ? (
+        <div className="mt-3 rounded-md border border-destructive/40 bg-destructive/10 p-3">
+          <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-destructive">
+            Paiement refusé
+          </p>
+          <p className="mt-1 text-[13px] leading-relaxed text-ink/80">{error}</p>
+          <p className="mt-2 text-[11px] leading-relaxed text-ink/50">
+            Aucun montant n’a été débité. Vous pouvez réessayer avec une autre carte.
+          </p>
+        </div>
+      ) : null}
     </div>
   );
 }
