@@ -1,20 +1,43 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
-import { createProgramCheckout } from "@/lib/server-fns";
+import { createProgramCheckout, hasPurchasedProgram } from "@/lib/server-fns";
 
 export default function BuyProgram({ program }) {
   const { isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
   const navigate = useNavigate();
   const containerRef = useRef(null);
   const createCheckoutFn = useServerFn(createProgramCheckout);
+  const checkOwnedFn = useServerFn(hasPurchasedProgram);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [owned, setOwned] = useState(false);
+  const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    if (isLoadingAuth || !isAuthenticated || !containerRef.current) return;
+    if (isLoadingAuth) return;
+    if (!isAuthenticated) {
+      setChecking(false);
+      return;
+    }
+    let alive = true;
+    checkOwnedFn({ data: { program_id: program.id } })
+      .then((value) => {
+        if (alive) setOwned(Boolean(value));
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (alive) setChecking(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [isAuthenticated, isLoadingAuth, program.id]);
+
+  useEffect(() => {
+    if (isLoadingAuth || !isAuthenticated || checking || owned || !containerRef.current) return;
 
     let alive = true;
     let mount = null;
@@ -47,7 +70,7 @@ export default function BuyProgram({ program }) {
       alive = false;
       mount?.destroy?.();
     };
-  }, [isAuthenticated, isLoadingAuth, program.id]);
+  }, [isAuthenticated, isLoadingAuth, checking, owned, program.id]);
 
   if (!isLoadingAuth && !isAuthenticated) {
     return (
@@ -61,6 +84,26 @@ export default function BuyProgram({ program }) {
         </button>
         <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-steel">
           Un compte est nécessaire pour retrouver votre programme
+        </p>
+      </div>
+    );
+  }
+
+  if (checking) {
+    return <div className="mt-6 h-[48px] animate-pulse rounded-md bg-mist" />;
+  }
+
+  if (owned) {
+    return (
+      <div className="mt-6">
+        <Link
+          to="/compte"
+          className="block w-full rounded-md bg-pulse px-5 py-4 text-center font-mono text-[10px] uppercase tracking-[0.22em] text-white transition-colors hover:bg-pulse/85"
+        >
+          Ouvrir mon espace
+        </Link>
+        <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-steel">
+          Programme déjà acheté · disponible dans votre espace
         </p>
       </div>
     );

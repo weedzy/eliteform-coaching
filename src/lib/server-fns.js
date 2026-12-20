@@ -166,6 +166,19 @@ async function finalizeCheckout(base44, checkoutId) {
   return { status: "paid", order };
 }
 
+async function ownsProgram(base44, userId, programId) {
+  const res = await base44.asServiceRole.entities.ProgramPurchase.filter(
+    { buyer_user_id: userId, program_id: programId, status: "paid" },
+    { limit: 1 },
+  );
+  return asArray(res).length > 0;
+}
+
+export const hasPurchasedProgram = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .validator(z.object({ program_id: z.string().min(1).max(64) }))
+  .handler(async ({ data, context }) => ownsProgram(context.getBase44(), context.user.id, data.program_id));
+
 export const createProgramCheckout = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ program_id: z.string().min(1).max(64) }))
@@ -173,6 +186,9 @@ export const createProgramCheckout = createServerFn({ method: "POST" })
     const base44 = context.getBase44();
     const program = await base44.entities.Program.get(data.program_id);
     if (!program || program.active === false) throw new Error("Ce programme n’est pas disponible.");
+    if (await ownsProgram(base44, context.user.id, program.id)) {
+      throw new Error("Vous avez déjà acheté ce programme.");
+    }
 
     const amount = Math.round(Number(program.price) * 100);
     if (!Number.isFinite(amount) || amount <= 0) throw new Error("Prix du programme invalide.");
