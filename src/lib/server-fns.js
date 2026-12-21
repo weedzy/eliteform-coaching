@@ -45,7 +45,12 @@ async function openCheckout(base44, query, expectedAmountCents) {
 }
 
 export const listPrograms = createServerFn({ method: "GET" }).handler(async ({ context }) => {
-  const res = await context.getBase44().entities.Program.filter({ active: true }, { sort: "price", limit: 24 });
+  // Catalogue public (programmes actifs uniquement) : lu avec l'accès serveur de
+  // l'app, sinon une application privée refuse la demande dès qu'aucun visiteur
+  // connecté n'est reconnu et la page affiche une erreur.
+  const res = await context
+    .getBase44()
+    .asServiceRole.entities.Program.filter({ active: true }, { sort: "price", limit: 24 });
   return asArray(res);
 });
 
