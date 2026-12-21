@@ -49,19 +49,14 @@ export default function Hero() {
                 Réserver le bilan offert
                 <span className="transition-transform group-hover:translate-x-1">→</span>
               </Link>
-              <Link
-                to="/"
-                hash="offres"
-                className="inline-flex min-h-[44px] items-center rounded-md border border-pulse/60 px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.22em] text-pulse transition-colors hover:bg-pulse hover:text-white"
-              >
-                Coaching sur mesure
-              </Link>
-              <Link
-                to="/programmes"
-                className="inline-flex min-h-[44px] items-center rounded-md border border-ink/30 px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.22em] text-ink/80 transition-colors hover:border-ink hover:text-ink"
-              >
-                Voir les programmes
-              </Link>
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-5">
+                <Link to="/" hash="offres" className="link-mono">
+                  Coaching sur mesure
+                </Link>
+                <Link to="/programmes" className="link-mono">
+                  Voir les programmes
+                </Link>
+              </div>
             </div>
           </div>
         </div>
