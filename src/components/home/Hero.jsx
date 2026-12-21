@@ -49,14 +49,9 @@ export default function Hero() {
                 Réserver le bilan offert
                 <span className="transition-transform group-hover:translate-x-1">→</span>
               </Link>
-              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-5">
-                <Link to="/" hash="offres" className="link-mono">
-                  Coaching sur mesure
-                </Link>
-                <Link to="/programmes" className="link-mono">
-                  Voir les programmes
-                </Link>
-              </div>
+              <Link to="/" hash="offres" className="link-mono">
+                Coaching sur mesure
+              </Link>
             </div>
           </div>
         </div>
