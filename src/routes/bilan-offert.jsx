@@ -65,6 +65,11 @@ function AdLandingPage() {
             Sans engagement et sans paiement.
           </p>
 
+          <p className="max-w-lg border-l-2 border-pulse pl-4 text-[14px] leading-relaxed text-ink/60">
+            Coaching en ligne, en studio à Paris ou à distance — avec un suivi nutritionnel pour accompagner vos
+            résultats.
+          </p>
+
           <ul className="grid max-w-2xl gap-4 border-y border-ink/15 py-5 sm:grid-cols-3">
             {POINTS.map((point) => (
               <li key={point.n}>

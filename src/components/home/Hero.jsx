@@ -27,7 +27,7 @@ export default function Hero() {
       <div className="shell relative flex min-h-[540px] flex-col justify-center gap-9 py-12 md:min-h-[600px] md:gap-12 md:py-16">
         <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.26em] text-ink/60 md:text-[11px]">
           <span className="h-1.5 w-1.5 shrink-0 bg-pulse" />
-          Coaching sportif · Paris 11e &amp; à distance
+          Coaching en ligne · Paris 11e ou à distance · Suivi nutritionnel
         </div>
 
         <div className="animate-rise">
@@ -37,8 +37,9 @@ export default function Hero() {
           </h1>
           <div className="mt-8 grid gap-7 border-t border-ink/15 pt-6 md:grid-cols-[1.1fr_auto] md:items-end md:gap-10">
             <p className="max-w-md text-[15px] leading-relaxed text-ink/70 md:text-[16px]">
-              Un plan de charge, une exécution, une récupération. Rien d’improvisé : chaque séance est écrite pour faire
-              progresser un corps précis — du premier squat à la compétition.
+              Un plan de charge, une exécution, une récupération — et un suivi nutritionnel pour ancrer les résultats.
+              Coaching en ligne, en studio à Paris ou à distance : chaque séance est écrite pour faire progresser un
+              corps précis, du premier squat à la compétition.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Link
